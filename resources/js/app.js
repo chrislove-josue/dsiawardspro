@@ -136,8 +136,14 @@ if (videoDialog && videoPlayer) {
 
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && videoDialog.open) {
+            event.preventDefault();
             videoDialog.close();
         }
+    }, true);
+
+    videoDialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        videoDialog.close();
     });
 }
 
