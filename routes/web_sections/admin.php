@@ -5,10 +5,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminJuryController::class, 'adminDashboard'])->name('dashboard');
-    Route::get('/soumissions-completes/synthese', [AdminJuryController::class, 'adminPage'])
+    Route::get('/soumissions-completes/synthese', [AdminJuryController::class, 'adminSynthesis'])
         ->defaults('page', 'soumissions-completes')
         ->name('submissions.synthesis');
-    Route::get('/soumissions-preselectionnees/synthese', [AdminJuryController::class, 'adminPage'])
+    Route::get('/soumissions-preselectionnees/synthese', [AdminJuryController::class, 'adminSynthesis'])
         ->defaults('page', 'soumissions-preselectionnees')
         ->name('preselected.synthesis');
     Route::get('/soumission/{soumission}/synthese', [AdminJuryController::class, 'submission'])

@@ -73,6 +73,35 @@ class AdminJuryController extends Controller
         return $this->renderPage($title, $resource, $this->resourceRows($resource, $request));
     }
 
+    public function adminSynthesis(Request $request, string $page): View
+    {
+        $this->authorizeAdmin();
+        abort_unless(in_array($page, ['soumissions-completes', 'soumissions-preselectionnees'], true), 404);
+        $title = self::ADMIN_PAGES[$page][0];
+        $query = Soumission::with(['evaluations.jury:id,name,email', 'prescreeningEvaluations.jury:id,name,email'])
+            ->latest('id');
+        if ($page === 'soumissions-preselectionnees') {
+            $query->where('statut', 'Validé');
+        } else {
+            $this->requiredSubmissionFields($query);
+        }
+
+        $rows = $query->limit(200)->get()->map(fn (Soumission $item) => [
+            'id' => $item->id,
+            'Candidat' => $item->nomPrenom,
+            'Email' => $item->email,
+            'Catégorie' => $item->categorie,
+            'Projet' => $item->titreProjet,
+            'Statut' => $item->statut,
+            'Évaluations jury' => $item->evaluations->count(),
+            'Présélections' => $item->prescreeningEvaluations->count(),
+            'Dossier' => route('admin.submission.show', $item),
+            'Synthèse' => route('admin.submission.synthesis', $item),
+        ])->all();
+
+        return $this->renderPage('Synthèse — ' . $title, 'submission-synthesis', $rows);
+    }
+
     public function submission(Soumission $soumission, bool $synthesis = false): View
     {
         $this->authorizeAdmin();

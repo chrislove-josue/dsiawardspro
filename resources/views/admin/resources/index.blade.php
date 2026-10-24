@@ -7,6 +7,8 @@
         $isStats = in_array($resource, ['dashboard', 'jury-dashboard'], true);
         $rows = array_values($data);
         $columns = $rows && is_array($rows[0]) ? array_keys($rows[0]) : [];
+        $hasSubmissionLinks = $rows && isset($rows[0]['Dossier']);
+        $isJuryPage = in_array($resource, ['jury-dashboard', 'jury-settings', 'expert-applications', 'keynotes', 'panels'], true);
     @endphp
 
     <section class="dashboard-shell">
@@ -30,6 +32,13 @@
             <a href="{{ route('admin.categories.index') }}">Catégories</a>
             <a href="{{ route('jury.dashboard') }}">Espace jury</a>
         </nav>
+        @if ($isJuryPage)
+            <nav class="admin-resource-nav" aria-label="Navigation jury">
+                @foreach ($juryNavigation as $slug => $item)
+                    <a href="{{ $slug === 'page' ? route('jury.dashboard') : route('jury.page', $slug) }}">{{ $item[0] }}</a>
+                @endforeach
+            </nav>
+        @endif
 
         @if ($isStats)
             <div class="admin-stat-grid">
@@ -72,7 +81,7 @@
                                         <th>{{ $column }}</th>
                                     @endif
                                 @endforeach
-                                @if ($resource === 'soumissions')
+                                @if ($hasSubmissionLinks)
                                     <th>Actions</th>
                                 @endif
                                 @if (in_array($resource, ['expert-applications', 'keynotes'], true))
@@ -89,7 +98,7 @@
                                         @endif
                                         <td>{{ is_scalar($value) || $value === null ? ($value ?? '—') : json_encode($value) }}</td>
                                     @endforeach
-                                    @if ($resource === 'soumissions' && isset($row['Dossier']))
+                                    @if (isset($row['Dossier']))
                                         <td><a href="{{ $row['Dossier'] }}">Ouvrir</a> · <a href="{{ $row['Synthèse'] }}">Synthèse</a></td>
                                     @elseif (in_array($resource, ['expert-applications', 'keynotes'], true) && isset($row['id']))
                                         <td>
