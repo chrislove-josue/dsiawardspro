@@ -21,6 +21,7 @@ use App\Models\ParametreVote;
 use App\Models\Programme;
 use App\Models\Soumission;
 use App\Models\SoumissionFileRecoveryRequest;
+use App\Models\Statistique;
 use App\Models\User;
 use App\Models\vote;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,6 +32,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -83,6 +85,10 @@ class AdminJuryController extends Controller
 
         if ($page === 'categories') {
             return redirect()->route('admin.categories.index');
+        }
+
+        if ($page === 'participants') {
+            $request->validate(['search' => ['nullable', 'string', 'max:150']]);
         }
 
         [$title, $resource] = self::ADMIN_PAGES[$page];
@@ -389,7 +395,22 @@ class AdminJuryController extends Controller
                 ? Soumission::where('statut', 'Validé')->orderBy('nomPrenom')->get(['id', 'nomPrenom', 'titreProjet'])
                 : collect(),
             'voteSettings' => $resource === 'vote-settings' ? ParametreVote::first() : null,
+            'participantStats' => $resource === 'participants' ? $this->participantStats() : [],
         ], $viewData));
+    }
+
+    private function participantStats(): array
+    {
+        $stats = Schema::hasTable('statistiques')
+            ? Statistique::query()->pluck('value', 'key')
+            : collect();
+
+        return [
+            'Participants' => (int) ($stats['nombre_participant'] ?? Assistant::count()),
+            'Total Montant' => number_format((float) ($stats['montant_total_participation'] ?? 0), 0, ',', ' ') . ' FCFA',
+            'Inscriptions Gratuites' => (int) ($stats['inscription_gratuite'] ?? 0),
+            'Inscriptions Payantes' => (int) ($stats['inscription_payante'] ?? 0),
+        ];
     }
 
     private function programmeRules(): array
@@ -450,6 +471,12 @@ class AdminJuryController extends Controller
             'dashboardSubmissions' => $submissions,
             'selectedCategory' => $category,
             'submissionSearch' => $search,
+            'participantStats' => [
+                'Participants' => Assistant::count(),
+                'Total Montant' => \App\Models\Statistique::where('key', 'montant_total_participation')->value('value') ?? 0,
+                'Inscriptions Gratuites' => \App\Models\Statistique::where('key', 'inscription_gratuite')->value('value') ?? Assistant::whereDoesntHave('payment')->count(),
+                'Inscriptions Payantes' => \App\Models\Statistique::where('key', 'inscription_payante')->value('value') ?? Assistant::whereHas('payment')->count(),
+            ],
         ];
     }
 
@@ -478,15 +505,23 @@ class AdminJuryController extends Controller
             'complete-submissions' => $this->completeSubmissions($request),
             'preselected-submissions' => $this->preselectedSubmissions(),
             'submission-inventory' => $this->submissionInventory(),
-            'participants' => Assistant::latest()->limit(200)->get()->map(fn (Assistant $item) => [
-                'id' => $item->id,
-                'Nom' => $item->nom,
-                'Email' => $item->email,
-                'Téléphone' => $item->telephone,
-                'Formule' => $item->formule,
-                'Statut' => $item->statut,
-                'Édition' => $item->edition,
-            ])->all(),
+            'participants' => Assistant::query()
+                ->when(trim((string) ($request?->query('search') ?? '')) !== '', function (Builder $query) use ($request) {
+                    $search = trim((string) $request->query('search'));
+                    $query->where(function (Builder $query) use ($search) {
+                        $query->where('nom', 'like', '%' . $search . '%')
+                            ->orWhere('email', 'like', '%' . $search . '%');
+                    });
+                })
+                ->latest()
+                ->limit(200)->get()->map(fn (Assistant $item) => [
+                    'id' => $item->id,
+                    'Type' => $item->payment_id ? 'Payant' : 'Gratuit',
+                    'Participant' => $item->nom . ' · ' . $item->email,
+                    'Profil' => $item->profil . ($item->nom_sponsor ? ' · ' . $item->nom_sponsor : ''),
+                    'Statut' => $item->statut,
+                    'Date d’inscription' => $item->created_at?->format('d/m/Y'),
+                ])->all(),
             'users' => User::latest()->limit(200)->get()->map(fn (User $item) => [
                 'id' => $item->id,
                 'Nom' => $item->name,
