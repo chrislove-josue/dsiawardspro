@@ -6,5 +6,5 @@
 
     <p class="text">{{ $data['message_mail'] }}</p>
 
-    <a href="https://www.dsiawards.bj" class="button">Voir DSIAwards 2026</a>
+    <a href="{{ config('app.frontend_url') }}" class="button">Voir DSIAwards 2026</a>
 @endsection

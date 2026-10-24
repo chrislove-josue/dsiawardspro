@@ -106,6 +106,17 @@ class UnifiedWebAuthenticationTest extends TestCase
         Mail::assertSent(Otpconnexion::class, fn (Otpconnexion $mail) => $mail->hasTo($user->email));
     }
 
+    public function test_otp_email_links_use_the_configured_frontend_url(): void
+    {
+        config(['app.frontend_url' => 'http://127.0.0.1:8000']);
+
+        $html = (new Otpconnexion('web-admin@example.com', '123456'))->render();
+
+        $this->assertStringContainsString('href="http://127.0.0.1:8000"', $html);
+        $this->assertStringContainsString('src="http://127.0.0.1:8000/images/Profil.png"', $html);
+        $this->assertStringNotContainsString('https://www.dsiawards.bj', $html);
+    }
+
     public function test_web_login_sends_an_otp_and_verification_creates_a_session(): void
     {
         Mail::fake();

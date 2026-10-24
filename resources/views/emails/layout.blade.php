@@ -165,7 +165,7 @@
                         <tr>
                             <td class="header">
                                 <div class="logo-wrap">
-                                    <img src="https://dsiawards.bj/images/Profil.png" alt="DSIAwards 2026" width="140" style="display:block; margin:0 auto;">
+                                    <img src="{{ rtrim(config('app.frontend_url'), '/') }}/images/Profil.png" alt="DSIAwards 2026" width="140" style="display:block; margin:0 auto;">
                                 </div>
                                 <p class="eyebrow">DSI Awards 2026</p>
                                 <h1 class="title">Votre invitation à l’excellence numérique</h1>
@@ -179,7 +179,7 @@
                         </tr>
                         <tr>
                             <td style="padding: 0 16px 20px;">
-                                <a href="https://www.dsiawards.bj" class="button">Découvrir DSIAwards</a>
+                                <a href="{{ config('app.frontend_url') }}" class="button">Découvrir DSIAwards</a>
                             </td>
                         </tr>
                         <tr>
@@ -188,7 +188,7 @@
                                 <div>Propulsé par l'innovation technologique et l'excellence digitale.</div>
                                 <div style="margin: 10px 0;">
                                     Contact : <a href="mailto:dsiawards@dsiawards.bj">dsiawards@dsiawards.bj</a><br>
-                                    Site : <a href="https://www.dsiawards.bj">www.dsiawards.bj</a>
+                                    Site : <a href="{{ config('app.frontend_url') }}">{{ config('app.frontend_url') }}</a>
                                 </div>
                                 <div style="font-size: 11px; opacity: 0.8; border-top: 1px solid rgba(255,255,255,0.14); padding-top: 10px;">
                                     &copy; {{ date('Y') }} DSIAwards. Tous droits réservés.

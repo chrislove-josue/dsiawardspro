@@ -13,5 +13,5 @@
     </div>
 
     <p class="text">Nous sommes ravis de vous compter parmi les participants et reviendrons vers vous très bientôt avec les prochaines étapes.</p>
-    <a href="https://www.dsiawards.bj" class="button">Découvrir DSIAwards 2026</a>
+    <a href="{{ config('app.frontend_url') }}" class="button">Découvrir DSIAwards 2026</a>
 @endsection

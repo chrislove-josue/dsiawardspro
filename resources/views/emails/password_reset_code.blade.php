@@ -10,5 +10,5 @@
     </div>
 
     <p class="text">Ce code est valable pendant 15 minutes. Si vous n'avez pas demandé cette réinitialisation, ignorez simplement cet email.</p>
-    <a href="https://www.dsiawards.bj" class="button">Retourner sur DSIAwards</a>
+    <a href="{{ config('app.frontend_url') }}" class="button">Retourner sur DSIAwards</a>
 @endsection

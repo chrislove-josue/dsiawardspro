@@ -10,5 +10,5 @@
     </div>
 
     <p class="text">Ce code expire dans 10 minutes. Si vous n'avez pas initié cette demande, vous pouvez ignorer ce message.</p>
-    <a href="https://www.dsiawards.bj" class="button">Accéder à DSIAwards</a>
+    <a href="{{ config('app.frontend_url') }}" class="button">Accéder à DSIAwards</a>
 @endsection
