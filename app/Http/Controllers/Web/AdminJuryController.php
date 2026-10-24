@@ -174,7 +174,9 @@ class AdminJuryController extends Controller
         return view('admin.resources.detail', [
             'title' => $synthesis ? 'Synthèse de la candidature' : 'Dossier de candidature',
             'submission' => $soumission,
-            'photoUrl' => $photoPath !== '' && $storage->exists($photoPath) ? $storage->url($photoPath) : null,
+            'photoUrl' => $photoPath !== '' && $storage->exists($photoPath)
+                ? route('admin.submission.photo.show', $soumission)
+                : null,
             'files' => $files,
             'analysis' => $analysis,
             'prescreeningEvaluation' => $prescreeningEvaluation,
@@ -249,6 +251,17 @@ class AdminJuryController extends Controller
         return $request->boolean('download')
             ? $storage->download($path, basename($path))
             : $storage->response($path, basename($path));
+    }
+
+    public function submissionPhoto(Soumission $soumission)
+    {
+        $this->authorizeAdmin();
+
+        $path = $this->safeStoragePath($soumission->photo);
+        $storage = Storage::disk('public');
+        abort_unless($path !== '' && $storage->exists($path), 404);
+
+        return $storage->response($path, basename($path));
     }
 
     public function juryDashboard(): View

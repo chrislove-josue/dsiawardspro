@@ -342,6 +342,10 @@ class UnifiedParticipantWebTest extends TestCase
             ->assertOk();
 
         $this->actingAs($admin)
+            ->get(route('admin.submission.photo.show', $submission))
+            ->assertOk();
+
+        $this->actingAs($admin)
             ->put(route('admin.submission.prescreening', $submission), [
                 'criteria_reviews' => [
                     'innovation' => ['assessment' => 'Conforme', 'comment' => 'Approche différenciante'],

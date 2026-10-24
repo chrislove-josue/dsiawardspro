@@ -22,6 +22,8 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/soumission/{soumission}/files/{fileIndex}', [AdminJuryController::class, 'submissionFile'])
         ->whereNumber('fileIndex')
         ->name('submission.files.show');
+    Route::get('/soumission/{soumission}/photo', [AdminJuryController::class, 'submissionPhoto'])
+        ->name('submission.photo.show');
     Route::post('/soumission/{soumission}/recovery', [AdminJuryController::class, 'sendFileRecoveryRequest'])
         ->name('submission.recovery');
     Route::put('/soumission/{soumission}/statut', [AdminJuryController::class, 'updateSubmissionStatus'])
