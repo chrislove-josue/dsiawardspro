@@ -101,6 +101,37 @@ class UnifiedParticipantWebTest extends TestCase
             $table->foreignId('programme_id');
             $table->timestamps();
         });
+        Schema::create('panels', function (Blueprint $table) {
+            $table->id();
+            $table->string('titre')->nullable();
+            $table->timestamps();
+        });
+        Schema::create('candidatures_experts', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('panel_id')->nullable();
+            $table->string('nom')->nullable();
+            $table->string('prenom')->nullable();
+            $table->string('email')->nullable();
+            $table->string('organisation')->nullable();
+            $table->string('domaine_expertise')->nullable();
+            $table->string('role_souhaite')->nullable();
+            $table->string('statut')->nullable();
+            $table->decimal('note_jury')->nullable();
+            $table->text('commentaire_jury')->nullable();
+            $table->timestamps();
+        });
+        Schema::create('keynotes', function (Blueprint $table) {
+            $table->id();
+            $table->string('titre')->nullable();
+            $table->string('type')->nullable();
+            $table->string('nom_intervenant')->nullable();
+            $table->string('email')->nullable();
+            $table->string('format')->nullable();
+            $table->string('statut')->nullable();
+            $table->decimal('note_jury')->nullable();
+            $table->text('commentaire_jury')->nullable();
+            $table->timestamps();
+        });
     }
 
     public function test_participant_dashboard_profile_and_submission_form_render_from_session(): void
@@ -213,6 +244,46 @@ class UnifiedParticipantWebTest extends TestCase
         $this->actingAs($this->participant('another@example.com'))
             ->get(route('jury.page', 'parametre'))
             ->assertForbidden();
+    }
+
+    public function test_jury_can_review_expert_applications_and_save_a_score(): void
+    {
+        $jury = $this->participant('jury-review@example.com');
+        $jury->update(['role_id' => '3']);
+        $candidature = \App\Models\CandidatureExpert::create([
+            'nom' => 'Doe',
+            'prenom' => 'Jane',
+            'email' => 'jane@example.com',
+            'statut' => 'nouvelle',
+        ]);
+
+        $this->actingAs($jury)
+            ->get(route('jury.page', 'candidatures'))
+            ->assertOk()
+            ->assertSee('Jane Doe');
+
+        $this->actingAs($jury)
+            ->post(route('jury.expert.evaluate', $candidature), [
+                'note_jury' => 17,
+                'commentaire_jury' => 'Dossier pertinent',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('candidatures_experts', [
+            'id' => $candidature->id,
+            'note_jury' => 17,
+            'commentaire_jury' => 'Dossier pertinent',
+        ]);
+    }
+
+    public function test_recovery_link_page_is_available_without_authentication_and_not_cached(): void
+    {
+        $response = $this->get(route('participant.recovery', str_repeat('a', 64)));
+
+        $response->assertOk()
+            ->assertSee('Compléter les pièces de candidature')
+            ->assertHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
     private function participant(string $email = 'participant@example.com'): User
