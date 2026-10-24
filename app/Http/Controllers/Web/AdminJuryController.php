@@ -1,0 +1,307 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Models\Assistant;
+use App\Models\CandidatureExpert;
+use App\Models\categorie;
+use App\Models\Keynote;
+use App\Models\nominee;
+use App\Models\Panel;
+use App\Models\Parrainage;
+use App\Models\Programme;
+use App\Models\Soumission;
+use App\Models\SoumissionFileRecoveryRequest;
+use App\Models\SoumissionPrescreeningEvaluation;
+use App\Models\SoumissionEvaluation;
+use App\Models\User;
+use App\Models\vote;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class AdminJuryController extends Controller
+{
+    private const ADMIN_PAGES = [
+        'candidatures-incompletes' => ['Candidatures incomplètes', 'soumissions'],
+        'dsi-awards-dashboard' => ['Analyse DSI Awards', 'dashboard'],
+        'inventaires' => ['Inventaires des candidatures', 'soumissions'],
+        'listevote' => ['Liste des votes', 'votes'],
+        'membres' => ['Membres et jurés', 'users'],
+        'nominer' => ['Nominations', 'nominees'],
+        'parametre' => ['Paramètres des votes', 'vote-settings'],
+        'parrainage' => ['Demandes de parrainage', 'parrainages'],
+        'participants' => ['Participants', 'participants'],
+        'programme' => ['Programmes', 'programmes'],
+        'recuperation-fichiers' => ['Récupération des fichiers', 'recoveries'],
+        'soumissions-completes' => ['Candidatures complètes', 'soumissions'],
+        'soumissions-preselectionnees' => ['Candidatures présélectionnées', 'soumissions'],
+        'page' => ['Administration', 'dashboard'],
+    ];
+
+    private const JURY_PAGES = [
+        'candidatures' => ['Candidatures d’experts', 'expert-applications'],
+        'experts-reserves' => ['Experts réservés', 'expert-applications'],
+        'experts-valides' => ['Experts validés', 'expert-applications'],
+        'keynotes' => ['Propositions de keynote', 'keynotes'],
+        'keynotes-valides' => ['Keynotes validées', 'keynotes'],
+        'panels' => ['Panels', 'panels'],
+        'parametre' => ['Paramètres du jury', 'jury-settings'],
+        'page' => ['Espace jury', 'jury-dashboard'],
+    ];
+
+    public function adminDashboard(): View
+    {
+        $this->authorizeAdmin();
+
+        return $this->renderPage('Administration', 'dashboard', $this->dashboardStats());
+    }
+
+    public function adminPage(string $page): View|RedirectResponse
+    {
+        $this->authorizeAdmin();
+        abort_unless(isset(self::ADMIN_PAGES[$page]), 404);
+
+        if ($page === 'categories') {
+            return redirect()->route('admin.categories.index');
+        }
+
+        [$title, $resource] = self::ADMIN_PAGES[$page];
+
+        return $this->renderPage($title, $resource, $this->resourceRows($resource));
+    }
+
+    public function submission(Soumission $soumission, bool $synthesis = false): View
+    {
+        $this->authorizeAdmin();
+        $soumission->load(['evaluations.jury', 'prescreeningEvaluations.jury']);
+        $fields = $soumission->only([
+            'id', 'nomPrenom', 'dateNaissance', 'sexe', 'etatCivil', 'nationalite', 'email',
+            'ville', 'pays', 'telephone', 'secteur', 'profession', 'categorie', 'titreProjet',
+            'lieuProjet', 'dateDebut', 'dateFin', 'impact', 'beneficiaires', 'resultats',
+            'indicateurs', 'presentation', 'partenaires', 'etapes', 'fichierProjet',
+            'lienSiteWeb', 'lienVideoDemo', 'statut', 'nomination_decision', 'created_at',
+        ]);
+
+        return view('admin.resources.detail', [
+            'title' => $synthesis ? 'Synthèse de la candidature' : 'Dossier de candidature',
+            'fields' => $fields,
+            'evaluations' => $synthesis
+                ? $soumission->evaluations->concat($soumission->prescreeningEvaluations)
+                : collect(),
+            'backUrl' => route('admin.page', 'soumissions-completes'),
+        ]);
+    }
+
+    public function juryDashboard(): View
+    {
+        $this->authorizeJury();
+        $stats = [
+            'Candidatures experts' => CandidatureExpert::count(),
+            'Panels' => Panel::count(),
+            'Keynotes' => Keynote::count(),
+            'En attente' => CandidatureExpert::whereIn('statut', ['nouvelle', 'en_etude'])->count(),
+        ];
+
+        return $this->renderPage('Espace jury', 'jury-dashboard', $stats);
+    }
+
+    public function juryPage(string $page): View
+    {
+        $this->authorizeJury();
+        abort_unless(isset(self::JURY_PAGES[$page]), 404);
+        [$title, $resource] = self::JURY_PAGES[$page];
+
+        return $this->renderPage($title, $resource, $this->resourceRows($resource));
+    }
+
+    public function evaluateExpert(Request $request, CandidatureExpert $candidature): RedirectResponse
+    {
+        $this->authorizeJury();
+        $validated = $request->validate([
+            'note_jury' => ['required', 'numeric', 'min:0', 'max:20'],
+            'commentaire_jury' => ['nullable', 'string', 'max:5000'],
+        ]);
+        $candidature->update($validated);
+
+        return back()->with('status', 'Évaluation enregistrée.');
+    }
+
+    public function evaluateKeynote(Request $request, Keynote $keynote): RedirectResponse
+    {
+        $this->authorizeJury();
+        $validated = $request->validate([
+            'note_jury' => ['required', 'numeric', 'min:0', 'max:20'],
+            'commentaire_jury' => ['nullable', 'string', 'max:5000'],
+        ]);
+        $keynote->update($validated);
+
+        return back()->with('status', 'Évaluation enregistrée.');
+    }
+
+    private function renderPage(string $title, string $resource, array $data): View
+    {
+        return view('admin.resources.index', [
+            'title' => $title,
+            'resource' => $resource,
+            'data' => $data,
+            'navigation' => self::ADMIN_PAGES,
+            'juryNavigation' => self::JURY_PAGES,
+        ]);
+    }
+
+    private function dashboardStats(): array
+    {
+        return [
+            'Candidatures' => Soumission::count(),
+            'Participants' => Assistant::count(),
+            'Utilisateurs' => User::count(),
+            'Catégories' => categorie::count(),
+            'Programmes' => Programme::count(),
+            'Votes' => vote::count(),
+            'Panels' => Panel::count(),
+            'Keynotes' => Keynote::count(),
+        ];
+    }
+
+    private function resourceRows(string $resource): array
+    {
+        return match ($resource) {
+            'dashboard' => $this->dashboardStats(),
+            'jury-dashboard' => [
+                'Candidatures experts' => CandidatureExpert::count(),
+                'Panels' => Panel::count(),
+                'Keynotes' => Keynote::count(),
+                'En attente' => CandidatureExpert::whereIn('statut', ['nouvelle', 'en_etude'])->count(),
+            ],
+            'soumissions' => Soumission::latest()->limit(200)->get()->map(fn (Soumission $item) => [
+                'id' => $item->id,
+                'Candidat' => $item->nomPrenom,
+                'Email' => $item->email,
+                'Catégorie' => $item->categorie,
+                'Projet' => $item->titreProjet,
+                'Statut' => $item->statut,
+                'Soumise le' => $item->created_at?->format('d/m/Y'),
+                'Dossier' => route('admin.submission.show', $item),
+                'Synthèse' => route('admin.submission.synthesis', $item),
+            ])->all(),
+            'participants' => Assistant::latest()->limit(200)->get()->map(fn (Assistant $item) => [
+                'id' => $item->id,
+                'Nom' => $item->nom,
+                'Email' => $item->email,
+                'Téléphone' => $item->telephone,
+                'Formule' => $item->formule,
+                'Statut' => $item->statut,
+                'Édition' => $item->edition,
+            ])->all(),
+            'users' => User::latest()->limit(200)->get()->map(fn (User $item) => [
+                'id' => $item->id,
+                'Nom' => $item->name,
+                'Email' => $item->email,
+                'Téléphone' => $item->telephone,
+                'Rôle' => DB::table('roles')->where('id', $item->role_id)->value('libelle') ?? $item->role_id,
+                'Statut' => $item->statut,
+            ])->all(),
+            'nominees' => nominee::with(['soumission:id,nomPrenom,titreProjet', 'categorie:id,nom'])
+                ->latest()->limit(200)->get()->map(fn (nominee $item) => [
+                    'id' => $item->id,
+                    'Code' => $item->code,
+                    'Candidat' => $item->soumission?->nomPrenom,
+                    'Projet' => $item->soumission?->titreProjet,
+                    'Catégorie' => $item->categorie?->nom,
+                    'Votes' => $item->nombre_vote,
+                ])->all(),
+            'votes' => vote::with('nominee:id,code')->latest()->limit(200)->get()->map(fn (vote $item) => [
+                'id' => $item->id,
+                'Nomination' => $item->nominee?->code,
+                'Type' => $item->type,
+                'Nombre' => $item->nombre,
+                'Montant' => $item->montant,
+                'Statut' => $item->statut,
+                'Date' => $item->created_at?->format('d/m/Y H:i'),
+            ])->all(),
+            'programmes' => Programme::latest()->limit(200)->get()->map(fn (Programme $item) => [
+                'id' => $item->id,
+                'Titre' => $item->title,
+                'Période' => $item->periode,
+                'Statut' => $item->statut,
+                'Prix solo' => $item->prix_solo,
+                'Prix couple' => $item->prix_couple,
+                'Affiché sur' => $item->afficher_sur,
+            ])->all(),
+            'parrainages' => Parrainage::latest()->limit(200)->get()->map(fn (Parrainage $item) => [
+                'id' => $item->id,
+                'Nom' => trim(($item->prenom ?? '') . ' ' . ($item->nom ?? '')),
+                'Email' => $item->email,
+                'Entreprise' => $item->entreprise,
+                'Téléphone' => $item->numero,
+                'Date' => $item->created_at?->format('d/m/Y'),
+            ])->all(),
+            'expert-applications' => CandidatureExpert::with('panel:id,titre')
+                ->latest()->limit(200)->get()->map(fn (CandidatureExpert $item) => [
+                    'id' => $item->id,
+                    'Nom' => trim(($item->prenom ?? '') . ' ' . ($item->nom ?? '')),
+                    'Email' => $item->email,
+                    'Organisation' => $item->organisation,
+                    'Expertise' => $item->domaine_expertise,
+                    'Rôle souhaité' => $item->role_souhaite,
+                    'Panel' => $item->panel?->titre,
+                    'Statut' => $item->statut,
+                    'Note jury' => $item->note_jury,
+                    'Commentaire jury' => $item->commentaire_jury,
+                ])->all(),
+            'keynotes' => Keynote::latest()->limit(200)->get()->map(fn (Keynote $item) => [
+                'id' => $item->id,
+                'Titre' => $item->titre,
+                'Intervenant' => $item->nom_intervenant,
+                'Email' => $item->email,
+                'Type' => $item->type,
+                'Format' => $item->format,
+                'Statut' => $item->statut,
+                'Note jury' => $item->note_jury,
+                'Commentaire jury' => $item->commentaire_jury,
+            ])->all(),
+            'panels' => Panel::latest()->limit(200)->get()->map(fn (Panel $item) => [
+                'id' => $item->id,
+                'Titre' => $item->titre,
+                'Objectif' => $item->objectif,
+                'Statut' => $item->statut,
+            ])->all(),
+            'recoveries' => SoumissionFileRecoveryRequest::with('soumission:id,nomPrenom,email,titreProjet')
+                ->latest()->limit(200)->get()->map(fn (SoumissionFileRecoveryRequest $item) => [
+                    'id' => $item->id,
+                    'Candidat' => $item->soumission?->nomPrenom,
+                    'Email' => $item->soumission?->email,
+                    'Projet' => $item->soumission?->titreProjet,
+                    'Fichiers' => collect($item->requested_files)->pluck('name')->implode(', '),
+                    'Statut' => $item->status,
+                    'Expire le' => $item->expires_at?->format('d/m/Y H:i'),
+                ])->all(),
+            'vote-settings' => DB::table('parametre_votes')->orderByDesc('id')->limit(20)->get()
+                ->map(fn ($item) => [
+                    'id' => $item->id,
+                    'Début' => $item->date_debut,
+                    'Fin' => $item->date_fin,
+                    'Statut' => $item->statut,
+                ])->all(),
+            'jury-settings' => [
+                'Juré connecté' => auth()->user()->name,
+                'Adresse e-mail' => auth()->user()->email,
+            ],
+            default => [],
+        };
+    }
+
+    private function authorizeAdmin(): void
+    {
+        $role = DB::table('roles')->where('id', auth()->user()->role_id)->value('libelle');
+        abort_unless((string) auth()->user()->role_id === '1' || strtolower((string) $role) === 'admin', 403);
+    }
+
+    private function authorizeJury(): void
+    {
+        abort_unless((string) auth()->user()->role_id === '3', 403);
+    }
+}
