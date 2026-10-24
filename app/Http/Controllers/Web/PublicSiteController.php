@@ -14,6 +14,7 @@ use App\Models\Programme;
 use App\Services\StatistiqueService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -145,6 +146,11 @@ class PublicSiteController extends Controller
             $data['nominees'] = Nominee::with(['soumission', 'categorie'])
                 ->orderBy('code')
                 ->get();
+        }
+
+        if ($slug === 'partenaire') {
+            $data['sponsorLogos'] = collect(glob(public_path('images/sponsors/*')) ?: [])
+                ->map(fn (string $path) => basename($path));
         }
 
         return view('pages.public', $data);
@@ -286,22 +292,24 @@ class PublicSiteController extends Controller
                 ->withInput();
         }
 
-        $user = $request->user();
-        $participant = Assistant::create([
-            'nom' => $user->name,
-            'profil' => $validated['profil'],
-            'nom_sponsor' => $validated['nom_sponsor'] ?? null,
-            'email' => $user->email,
-            'telephone' => $user->telephone,
-            'edition' => now()->year,
-            'formule' => $validated['formule'] ?? null,
-            'user_id' => $user->id,
-        ]);
-        $participant->programmes()->sync($validated['programme_ids']);
+        DB::transaction(function () use ($request, $validated) {
+            $user = $request->user();
+            $participant = Assistant::create([
+                'nom' => $user->name,
+                'profil' => $validated['profil'],
+                'nom_sponsor' => $validated['nom_sponsor'] ?? null,
+                'email' => $user->email,
+                'telephone' => $user->telephone,
+                'edition' => now()->year,
+                'formule' => $validated['formule'] ?? null,
+                'user_id' => $user->id,
+            ]);
+            $participant->programmes()->sync($validated['programme_ids']);
 
-        $statistics = app(StatistiqueService::class);
-        $statistics->incrementParticipants();
-        $statistics->incrementGratuitOuPayant($participant->montant ?? 0);
+            $statistics = app(StatistiqueService::class);
+            $statistics->incrementParticipants();
+            $statistics->incrementGratuitOuPayant($participant->montant ?? 0);
+        });
 
         return back()->with('status', 'Votre participation a bien été enregistrée.');
     }

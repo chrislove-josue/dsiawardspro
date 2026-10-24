@@ -112,6 +112,31 @@
                     <button class="button button-primary" type="submit">Envoyer ma candidature</button>
                 </form>
             </div>
+            <div class="panel public-form-panel">
+                <div class="section-heading">
+                    <span class="eyebrow">Proposition de keynote</span>
+                    <h2>Proposer une intervention</h2>
+                </div>
+                <form class="public-form" action="{{ route('public.keynotes.submit') }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <label>Titre de l’intervention<input name="titre" value="{{ old('titre') }}" required maxlength="255"></label>
+                    <label>Type
+                        <select name="type" required>
+                            <option value="expert">Expert</option>
+                            <option value="sponsor">Sponsor</option>
+                        </select>
+                    </label>
+                    <label>Organisation<input name="organisateur" value="{{ old('organisateur') }}" maxlength="255"></label>
+                    <label>Nom de l’intervenant<input name="nom_intervenant" value="{{ old('nom_intervenant') }}" required maxlength="255"></label>
+                    <label>Email<input type="email" name="email" value="{{ old('email') }}" required></label>
+                    <label>Durée (minutes)<input type="number" name="duree" min="1" max="240" value="{{ old('duree') }}"></label>
+                    <label class="field-wide">Biographie<textarea name="biographie" rows="3">{{ old('biographie') }}</textarea></label>
+                    <label>Problématique abordée<textarea name="probleme_aborde" rows="3">{{ old('probleme_aborde') }}</textarea></label>
+                    <label>Solution présentée<textarea name="solution_presentee" rows="3">{{ old('solution_presentee') }}</textarea></label>
+                    <label class="field-wide">Photo de l’intervenant<input type="file" name="photo" accept="image/*"></label>
+                    <button class="button button-primary" type="submit">Envoyer la proposition</button>
+                </form>
+            </div>
         @elseif ($slug === 'panels')
             <div class="section-heading">
                 <span class="eyebrow">Édition 2026</span>
@@ -215,6 +240,13 @@
                 <p>Participez à la promotion des talents, des projets numériques et de l’écosystème technologique béninois.</p>
                 <div class="benefit-row"><span>Visibilité</span><span>Rencontres professionnelles</span><span>Impact numérique</span></div>
             </div>
+            @if ($slug === 'partenaire' && $sponsorLogos->isNotEmpty())
+                <div class="partner-logos" aria-label="Partenaires des DSI Awards">
+                    @foreach ($sponsorLogos as $logo)
+                        <img src="{{ asset('images/sponsors/' . $logo) }}" alt="Partenaire des DSI Awards">
+                    @endforeach
+                </div>
+            @endif
             <div class="panel public-form-panel" id="devenir-partenaire">
                 <div class="section-heading">
                     <span class="eyebrow">Parrainage</span>
