@@ -39,19 +39,19 @@ use Illuminate\View\View;
 class AdminJuryController extends Controller
 {
     private const ADMIN_PAGES = [
-        'candidatures-incompletes' => ['Candidatures incomplètes', 'incomplete-submissions'],
+        'candidatures-incompletes' => ['Gestion des candidatures', 'incomplete-submissions'],
         'dsi-awards-dashboard' => ['Analyse DSI Awards', 'dashboard'],
-        'inventaires' => ['Inventaires des candidatures', 'submission-inventory'],
+        'inventaires' => ['Inventaire des candidatures', 'submission-inventory'],
         'listevote' => ['Liste des votes', 'votes'],
-        'membres' => ['Membres et jurés', 'users'],
-        'nominer' => ['Nominations', 'nominees'],
-        'parametre' => ['Paramètres des votes', 'vote-settings'],
+        'membres' => ['Les utilisateurs', 'users'],
+        'nominer' => ['Liste nominés', 'nominees'],
+        'parametre' => ['Paramétrage des votes', 'vote-settings'],
         'parrainage' => ['Demandes de parrainage', 'parrainages'],
         'participants' => ['Participants', 'participants'],
-        'programme' => ['Programmes', 'programmes'],
+        'programme' => ['Les programmes', 'programmes'],
         'recuperation-fichiers' => ['Récupération des fichiers', 'recoveries'],
         'soumissions-completes' => ['Candidatures complètes', 'complete-submissions'],
-        'soumissions-preselectionnees' => ['Candidatures présélectionnées', 'preselected-submissions'],
+        'soumissions-preselectionnees' => ['Évaluation', 'preselected-submissions'],
         'page' => ['Administration', 'dashboard'],
     ];
 
@@ -471,12 +471,6 @@ class AdminJuryController extends Controller
             'dashboardSubmissions' => $submissions,
             'selectedCategory' => $category,
             'submissionSearch' => $search,
-            'participantStats' => [
-                'Participants' => Assistant::count(),
-                'Total Montant' => \App\Models\Statistique::where('key', 'montant_total_participation')->value('value') ?? 0,
-                'Inscriptions Gratuites' => \App\Models\Statistique::where('key', 'inscription_gratuite')->value('value') ?? Assistant::whereDoesntHave('payment')->count(),
-                'Inscriptions Payantes' => \App\Models\Statistique::where('key', 'inscription_payante')->value('value') ?? Assistant::whereHas('payment')->count(),
-            ],
         ];
     }
 
