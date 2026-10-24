@@ -78,6 +78,10 @@
             </div>
             <p class="footer-date">30 juillet 2026 <span>·</span> Cotonou</p>
         </div>
+        <nav class="footer-highlight-controls" aria-label="Informations des DSI Awards">
+            <button type="button" data-footer-slide-to="edition" aria-pressed="true">Édition</button>
+            <button type="button" data-footer-slide-to="stats" aria-pressed="false">Chiffres clés</button>
+        </nav>
     </section>
 
     <footer class="site-footer">

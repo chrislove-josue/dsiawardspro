@@ -193,6 +193,9 @@ if (footerHighlight) {
         footerHighlight.classList.add('show-stats');
         footerHighlight.setAttribute('aria-label', 'Chiffres des DSI Awards');
         footerHighlight.querySelector('.footer-highlight-stats').setAttribute('aria-hidden', 'false');
+        footerHighlight.querySelectorAll('[data-footer-slide-to]').forEach((control) => {
+            control.setAttribute('aria-pressed', String(control.dataset.footerSlideTo === 'stats'));
+        });
         countUp();
     };
 
@@ -200,15 +203,31 @@ if (footerHighlight) {
         footerHighlight.classList.remove('show-stats');
         footerHighlight.setAttribute('aria-label', 'À propos des DSI Awards');
         footerHighlight.querySelector('.footer-highlight-stats').setAttribute('aria-hidden', 'true');
+        footerHighlight.querySelectorAll('[data-footer-slide-to]').forEach((control) => {
+            control.setAttribute('aria-pressed', String(control.dataset.footerSlideTo === 'edition'));
+        });
     };
 
-    if (reduceMotion) {
-        showStatistics();
-    } else {
-        let showingStatistics = false;
-        window.setInterval(() => {
+    let showingStatistics = false;
+    let slideTimer;
+    const scheduleNextSlide = (delay) => {
+        window.clearTimeout(slideTimer);
+        if (reduceMotion) return;
+        slideTimer = window.setTimeout(() => {
             showingStatistics = !showingStatistics;
             showingStatistics ? showStatistics() : showEdition();
-        }, 10000);
-    }
+            scheduleNextSlide(8000);
+        }, delay);
+    };
+
+    footerHighlight.querySelectorAll('[data-footer-slide-to]').forEach((control) => {
+        control.addEventListener('click', () => {
+            showingStatistics = control.dataset.footerSlideTo === 'stats';
+            showingStatistics ? showStatistics() : showEdition();
+            scheduleNextSlide(8000);
+        });
+    });
+
+    showEdition();
+    scheduleNextSlide(6000);
 }
