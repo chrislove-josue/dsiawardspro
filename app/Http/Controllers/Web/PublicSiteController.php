@@ -115,6 +115,11 @@ class PublicSiteController extends Controller
 
         $data = self::PAGES[$slug];
         $data['slug'] = $slug;
+        $data['heroImage'] = [
+            'participer' => 'images/slide2.jpg',
+            'vote' => 'images/slide2.jpg',
+            'test' => 'images/dsi5.jpg',
+        ][$slug] ?? 'images/DSI_3ed17.jpeg';
         $data['categories'] = collect();
         $data['panels'] = collect();
         $data['keynotes'] = collect();

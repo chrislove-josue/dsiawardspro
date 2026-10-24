@@ -96,8 +96,23 @@ class UnifiedPublicPagesTest extends TestCase
 
         $this->get(route('public.categories'))
             ->assertOk()
+            ->assertSee('Les Catégories des DSI Awards 2026')
+            ->assertSee('Le numérique au service des territoires')
+            ->assertSee('images/categories/dsi_innovant.jpg')
+            ->assertSee('Catégorie Transversale')
             ->assertSee('Innovation numérique')
             ->assertSee('25 000 FCFA');
+    }
+
+    public function test_homepage_contains_the_official_2026_sections_and_images(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('À propos de l’événement')
+            ->assertSee('Soumettez votre candidature')
+            ->assertSee('Découvrez nos lauréats de l’édition précédente')
+            ->assertSee('dsi-awards5.PNG')
+            ->assertSee('videos/dsi-awards-2026.mp4');
     }
 
     public function test_public_partnership_form_saves_a_valid_request(): void

@@ -3,32 +3,162 @@
 @section('title', 'DSI Awards 2026 · Célébrer l’innovation numérique')
 
 @section('content')
-    <section class="hero">
-        <div class="hero-copy">
+    <section class="home-hero">
+        <img class="home-hero-image" src="{{ asset('dsi-awards5.PNG') }}" alt="DSI Awards 2026">
+        <div class="home-hero-overlay">
             <span class="eyebrow">La sixième édition · Bénin</span>
             <h1>L’innovation mérite d’être célébrée.</h1>
-            <p>
-                Les DSI Awards mettent à l’honneur les femmes, les hommes et les projets
-                qui font avancer le numérique au Bénin.
-            </p>
+            <p>Découvrez l’énergie, les visages et les ambitions qui font vivre la sixième édition des DSI Awards.</p>
             <div class="hero-actions">
-                <a class="button button-gold" href="{{ route('register') }}">Participer aux Awards</a>
-                <a class="button button-outline" href="{{ route('login') }}">Se connecter</a>
+                <a class="button button-gold" href="{{ route('public.categories') }}">Découvrir les catégories</a>
+                <a class="button button-outline home-hero-outline" href="{{ route('public.candidature') }}">Soumettre une candidature</a>
             </div>
-        </div>
-        <div class="hero-art">
-            <img src="{{ asset('dsi-awards5.PNG') }}" alt="Les DSI Awards 2026">
+            <span class="home-hero-date">30 juillet 2026 · Cotonou</span>
         </div>
     </section>
 
-    <section class="intro-section">
-        <span class="eyebrow">DSI Awards 2026</span>
-        <h2>Célébrons celles et ceux qui transforment le numérique.</h2>
-        <p>
-            Organisés par le Club des DSI du Bénin, les DSI Awards distinguent les
-            initiatives qui contribuent au développement de l’écosystème numérique.
-            Découvrez les catégories et prenez part à cette nouvelle édition.
-        </p>
-        <a class="text-link" href="{{ route('register') }}">Créer un compte <span aria-hidden="true">→</span></a>
-    </section>
+    <div class="home-content">
+        <section class="home-about">
+            <div>
+                <span class="eyebrow">DSI Awards 2026</span>
+                <h2>À propos de l’événement</h2>
+                <p>Notre pays le Bénin poursuit inexorablement sa marche vers la transformation de sa société en s’appuyant sur les atouts indéniables des technologies du numérique. Depuis 2021, le Club des DSI du Bénin a initié un événement, les trophées de l’innovation et de l’excellence dénommés les DSI AWARDS. C’est une occasion unique dans notre secteur pour célébrer les femmes et les hommes qui s’illustrent de par leur savoir-faire et leur impact positif sur l’évolution des technologies du numérique dans notre pays à travers des distinctions honorifiques.</p>
+                <p>Fort du succès des précédentes éditions, le <strong>Club des DSI du Bénin</strong> organise la <strong>sixième édition des DSI AWARDS 2026</strong>. Lancée le <strong>30 juillet 2026</strong> à Cotonou, cette édition met à l’honneur les initiatives, les projets et les acteurs qui contribuent au développement du numérique au Bénin. Les DSI AWARDS 2026 récompenseront, à travers <strong>11 catégories</strong>, les meilleures réalisations au sein de la communauté des DSI, des administrations publiques, des entreprises privées, des fournisseurs de solutions, des acteurs de l’éducation et de la société civile.</p>
+                <a class="button button-gold" href="{{ route('public.dossier.presse') }}">En savoir plus</a>
+            </div>
+            <img src="{{ asset('dsi-awards5.PNG') }}" alt="DSI Awards 2026">
+        </section>
+
+        <section class="home-video-section">
+            <div class="home-video-copy">
+                <span class="eyebrow">DSI Awards 2026</span>
+                <h2>L’innovation mérite d’être célébrée.</h2>
+                <p>Découvrez l’énergie, les visages et les ambitions qui font vivre la sixième édition des DSI Awards.</p>
+            </div>
+            <video controls playsinline preload="metadata" poster="{{ asset('dsi-awards5.PNG') }}">
+                <source src="{{ asset('videos/dsi-awards-2026.mp4') }}" type="video/mp4">
+                Votre navigateur ne prend pas en charge la lecture vidéo.
+            </video>
+        </section>
+
+        <section class="home-section">
+            <div class="section-heading">
+                <span class="eyebrow">Avantages</span>
+                <h2>Pourquoi participer aux DSI Awards ?</h2>
+                <p>Rejoignez l’écosystème numérique pour propulser votre vision technologique et connectez-vous avec les leaders de l’innovation au Bénin.</p>
+            </div>
+            <div class="home-benefit-grid">
+                <article><span>01</span><h3>Valoriser son expertise</h3><p>Mettez en lumière vos réalisations et votre contribution au numérique.</p></article>
+                <article><span>02</span><h3>Gagner en visibilité</h3><p>Bénéficiez d’une visibilité auprès des décideurs et des médias.</p></article>
+                <article><span>03</span><h3>Partager son expérience</h3><p>Partagez votre expérience avec l’écosystème numérique béninois.</p></article>
+                <article><span>04</span><h3>Rejoindre une communauté</h3><p>Rencontrez les acteurs engagés dans l’innovation au Bénin.</p></article>
+            </div>
+        </section>
+
+        <section class="home-section home-categories">
+            <div class="section-heading">
+                <span class="eyebrow">Catégories</span>
+                <h2>Découvrez nos catégories</h2>
+                <p>11 catégories prestigieuses pour récompenser l’excellence et propulser l’innovation au cœur de nos territoires.</p>
+            </div>
+            <div class="home-category-grid">
+                @foreach ([
+                    ['DSI Innovant', 'Récompense une transformation digitale remarquable', 'dsi_innovant.jpg'],
+                    ['Administration Territoriale Intelligente', 'Des services publics rapprochés des citoyens', 'administration_territoriale_intelligente.jpg'],
+                    ['Cybersécurité des Territoires', 'Protection des infrastructures numériques', 'cybersecurite_des_territoires.jpg'],
+                    ['Inclusion Numérique et Accès Équitable aux Services', 'Un accès équitable aux services numériques', 'inclusion_numerique.jpg'],
+                ] as [$name, $description, $image])
+                    <article class="home-category-card">
+                        <img src="{{ asset('images/categories/' . $image) }}" alt="{{ $name }}" loading="lazy">
+                        <div><h3>{{ $name }}</h3><p>{{ $description }}</p></div>
+                    </article>
+                @endforeach
+            </div>
+            <div class="official-cta"><a class="button button-outline" href="{{ route('public.categories') }}">Voir toutes les catégories <span aria-hidden="true">→</span></a></div>
+        </section>
+
+        <section class="home-expert-call">
+            <img src="{{ asset('images/expert.png') }}" alt="Appel à Experts DSI Awards 2026" loading="lazy">
+            <div>
+                <span class="eyebrow">Appel à Experts</span>
+                <h2>Devenez paneliste ou modérateur</h2>
+                <p>Participez aux panels DSI Awards 2026 et partagez votre expertise sur les thématiques de l’innovation numérique au Bénin.</p>
+                <a class="button button-gold" href="{{ route('public.appel.experts') }}">Découvrir l’appel à experts</a>
+            </div>
+        </section>
+
+        <section class="home-application-section">
+            <div>
+                <span class="eyebrow">Candidature</span>
+                <h2>Soumettez votre candidature</h2>
+                <p>La soumission de candidature est gratuite pour la 6ème édition des DSI Awards 2026. Participez à l’excellence numérique au Bénin.</p>
+                <ol>
+                    <li><strong>Choisissez votre catégorie</strong><span>Sélectionnez parmi les 11 catégories disponibles</span></li>
+                    <li><strong>Remplissez le formulaire</strong><span>Complétez les informations sur votre projet</span></li>
+                    <li><strong>Soumettez votre dossier</strong><span>Envoyez votre candidature avant la date limite</span></li>
+                </ol>
+                <a class="button button-primary" href="{{ route('public.candidature') }}">Comment candidater ?</a>
+            </div>
+            <aside>
+                <span class="eyebrow">Pourquoi candidater ?</span>
+                <h3>Rejoignez les leaders de l’innovation numérique</h3>
+                <ul>
+                    <li>Valoriser son expertise et ses réalisations</li>
+                    <li>Bénéficier d’une visibilité auprès des décideurs et des médias</li>
+                    <li>Partager son expérience avec l’écosystème numérique</li>
+                    <li>Rejoindre une communauté d’acteurs engagés dans l’innovation</li>
+                    <li>Concourir pour une distinction de référence au Bénin</li>
+                </ul>
+            </aside>
+        </section>
+
+        <section class="home-section">
+            <div class="section-heading">
+                <span class="eyebrow">Lauréats 2025</span>
+                <h2>Découvrez nos lauréats de l’édition précédente</h2>
+                <p>Félicitations aux gagnants de la 5ème édition des DSI Awards 2025. Ces excellents professionnels ont été récompensés pour leur contribution exceptionnelle à l’innovation numérique au Bénin.</p>
+            </div>
+            <div class="home-laureate-grid">
+                @foreach ([
+                    ['Thierry AHOUASSOU', 'DSI INNOVANT', 'ePASS', 'laureat1.jpg', 'description1.jpg'],
+                    ['Wilfried GANDAHO', 'ADMINISTRATION INTELLIGENTE', 'Dispositif intégré pour une Administration Publique de proximité 2.0', 'laureat2.jpg', 'description2.jpg'],
+                    ['Ramanou BIAOU', 'LEADER DES SERVICES NUMÉRIQUES', 'Spectorly', 'laureat3.jpg', 'description3.jpg'],
+                    ['Consola Monsoi Nevinas HODONOU', 'DATA INTELLIGENCE & IA', 'DOXA', 'laureat4.jpg', 'description4.jpg'],
+                    ['François LEGBANON', 'ÉDUCATION ET NUMÉRIQUE', 'Digital School', 'laureat5.jpg', 'description5.jpg'],
+                    ['Djima Rodolphe FADONOUGBO', 'E-AGRICULTURE', 'BEN AGRO', 'laureat6.jpg', 'description6.jpg'],
+                    ['Fawaz MOUSSOUGAN', 'PRODUCTEUR DE CONTENU', 'Africa Cybersecurity Mag', 'laureat7.jpg', 'description7.jpg'],
+                    ['Elisé FADE', 'INNOVATION TECHNIQUE ET SCIENTIFIQUE', 'Table Chauffante Néonatale Solaire', 'laureat8.jpg', 'description8.jpg'],
+                    ['Consola Monsoi Nevinas HODONOU', 'LEADERSHIP FÉMININ ET INCLUSION NUMÉRIQUE', 'Be Proud And Shine', 'laureat9.jpg', 'description9.jpg'],
+                    ['Wilfried GANDAHO', 'COUP DE CŒUR DU PUBLIC', 'Dispositif intégré pour une Administration Publique de proximité 2.0', 'laureat10.jpg', 'description10.jpg'],
+                ] as [$name, $category, $project, $portrait, $projectImage])
+                    <article class="home-laureate-card">
+                        <img src="{{ asset('images/' . $portrait) }}" alt="{{ $name }}" loading="lazy">
+                        <div><span>{{ $category }}</span><h3>{{ $name }}</h3><p>{{ $project }}</p></div>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+
+        <section class="home-section home-sponsors">
+            <div class="section-heading">
+                <span class="eyebrow">Partenaires 2026</span>
+                <h2>Nos Sponsors</h2>
+                <p>« L’excellence est une quête collective. Merci à ceux qui rendent cette vision possible. »</p>
+            </div>
+            <div class="home-sponsor-grid">
+                @foreach ([
+                    'ASWorldTech.png', 'CELTIIS.jpg', 'veone.png', 'LogoAmbassadedesPays-Bas.jpg',
+                    'LogoACMA3.png', 'LogoIFDC.jpg', 'LogoCAREInternational.jpg', 'LogoKITInstitute.jpg',
+                    'Fortinet-logo-rgb-black-red.png', 'MTN.png', 'LOGO_CANALBOX.png', 'sfpgroupe.png',
+                    'DWT.jpg', 'LOGO_COMTEL_VF.png', 'Isocel.png', 'Grafnet.png', 'NUMEXIO.png',
+                    'ASTERIA.jpg', 'BeninData.jpeg', 'Premiumcompany.jpg', 'LogoIZICHANGE.png',
+                    '1635933072_Ministere.png', 'MAEP.png',
+                ] as $logo)
+                    <div><img src="{{ asset('images/sponsors/2025/' . $logo) }}" alt="Partenaire DSI Awards 2026" loading="lazy"></div>
+                @endforeach
+            </div>
+            <p class="home-sponsor-note">Soutenu par les leaders du numérique territorial</p>
+            <div class="official-cta"><a class="button button-outline" href="{{ route('public.partenaire') }}">Découvrir nos partenaires</a></div>
+        </section>
+    </div>
 @endsection

@@ -30,7 +30,7 @@
             </div>
         </div>
         <div class="public-hero-art">
-            <img src="{{ asset('images/DSI_3ed17.jpeg') }}" alt="DSI Awards">
+            <img src="{{ asset($heroImage) }}" alt="{{ $title }}">
         </div>
     </section>
 
