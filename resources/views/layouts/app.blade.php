@@ -15,8 +15,40 @@
         </a>
         <nav class="site-nav" aria-label="Navigation principale">
             <a href="{{ route('home') }}">Accueil</a>
+            <details class="nav-menu">
+                <summary>Explorer</summary>
+                <div class="nav-menu-panel">
+                    <a href="/appel-experts">Appel à experts</a>
+                    <a href="/categories">Catégories</a>
+                    <a href="/contact">Contact</a>
+                    <a href="/dossier-presse">Dossier de presse</a>
+                    <a href="/edition">Édition 2026</a>
+                    <a href="/keynotes">Keynotes</a>
+                    <a href="/panels">Panels</a>
+                    <a href="/parrainage">Parrainage</a>
+                    <a href="/partenaire">Partenaires</a>
+                    <a href="/participer">Participer</a>
+                    <a href="/programme">Programme</a>
+                    <a href="/soumissionner">Soumissionner</a>
+                    <a href="/vote">Vote</a>
+                </div>
+            </details>
             @auth
-                <a href="{{ route('admin.categories.index') }}">Administration</a>
+                @if ((string) auth()->user()->role_id === '1')
+                    <details class="nav-menu">
+                        <summary>Administration</summary>
+                        <div class="nav-menu-panel nav-menu-right">
+                            <a href="/admin">Administration</a>
+                            <a href="/admin1">Administration secondaire</a>
+                            <a href="{{ route('admin.categories.index') }}">Catégories</a>
+                        </div>
+                    </details>
+                @elseif ((string) auth()->user()->role_id === '3')
+                    <a href="/jury">Espace jury</a>
+                @else
+                    <a href="/profile">Mon profil</a>
+                    <a href="/ma-candidature">Ma candidature</a>
+                @endif
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button class="nav-button" type="submit">Déconnexion</button>

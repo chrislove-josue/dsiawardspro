@@ -46,6 +46,30 @@ class UnifiedWebAuthenticationTest extends TestCase
             $table->timestamp('expires_at');
             $table->timestamps();
         });
+
+        Schema::create('roles', function (Blueprint $table) {
+            $table->id();
+            $table->string('libelle');
+        });
+
+        Schema::create('categories', function (Blueprint $table) {
+            $table->id();
+            $table->string('nom');
+            $table->decimal('prix')->nullable();
+            $table->string('statut');
+            $table->timestamps();
+        });
+    }
+
+    public function test_home_and_login_pages_render_as_laravel_views(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('L’innovation mérite d’être célébrée.');
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Mot de passe oublié ?');
     }
 
     public function test_web_login_sends_an_otp_and_verification_creates_a_session(): void
@@ -67,6 +91,7 @@ class UnifiedWebAuthenticationTest extends TestCase
 
         $response->assertRedirect(route('otp.show'));
         Mail::assertSent(Otpconnexion::class, fn (Otpconnexion $mail) => $mail->hasTo($user->email));
+        $this->get(route('otp.show'))->assertOk()->assertSee($user->email);
 
         $otp = DB::table('user_otps')->where('email', $user->email)->first();
         $this->assertNotNull($otp);
@@ -83,6 +108,25 @@ class UnifiedWebAuthenticationTest extends TestCase
     {
         $this->get(route('otp.show'))
             ->assertRedirect(route('login'));
+    }
+
+    public function test_registration_creates_an_active_participant_account(): void
+    {
+        $this->post(route('register.submit'), [
+            'name' => 'New Participant',
+            'telephone' => '+22998765432',
+            'email' => 'new-participant@example.com',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ])->assertRedirect(route('login'));
+
+        $this->assertDatabaseHas('users', [
+            'name' => 'New Participant',
+            'email' => 'new-participant@example.com',
+            'telephone' => '+22998765432',
+            'role_id' => '2',
+            'statut' => 'Actif',
+        ]);
     }
 
     public function test_password_reset_code_can_be_verified_and_used_once(): void
@@ -116,5 +160,50 @@ class UnifiedWebAuthenticationTest extends TestCase
 
         $this->assertTrue(Hash::check('new-pass', $user->fresh()->password));
         $this->assertDatabaseMissing('password_reset_tokens', ['email' => $user->email]);
+    }
+
+    public function test_admin_can_manage_categories_in_the_blade_application(): void
+    {
+        $admin = User::create([
+            'name' => 'Category Admin',
+            'email' => 'category-admin@example.com',
+            'password' => Hash::make('secret123'),
+            'role_id' => '1',
+            'statut' => 'Actif',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.categories.index'))
+            ->assertOk()
+            ->assertSee('Catégories existantes');
+
+        $this->actingAs($admin)
+            ->post(route('admin.categories.store'), [
+                'nom' => 'Innovation numérique',
+                'prix' => 500,
+                'statut' => 'Actif',
+            ])
+            ->assertRedirect(route('admin.categories.index'));
+
+        $this->assertDatabaseHas('categories', [
+            'nom' => 'Innovation numérique',
+            'prix' => 500,
+            'statut' => 'Actif',
+        ]);
+    }
+
+    public function test_non_admin_cannot_open_the_admin_category_page(): void
+    {
+        $participant = User::create([
+            'name' => 'Participant',
+            'email' => 'participant@example.com',
+            'password' => Hash::make('secret123'),
+            'role_id' => '2',
+            'statut' => 'Actif',
+        ]);
+
+        $this->actingAs($participant)
+            ->get(route('admin.categories.index'))
+            ->assertForbidden();
     }
 }

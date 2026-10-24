@@ -1,3 +1,16 @@
+# DSI Awards — projet Laravel unifié
+
+Ce dépôt combine l’API Laravel existante avec les premières vues web rendues par Blade. Les écrans de connexion, inscription, OTP, récupération du mot de passe et gestion des catégories sont dans `resources/views`; leur logique web est dans `app/Http/Controllers/Web`. Les routes API restent disponibles sous `/api`.
+
+## Démarrage local
+
+1. Installer PHP/Composer et Node.js.
+2. Copier `.env.example` vers `.env`, puis configurer localement la base de données et SMTP. Ne jamais versionner `.env` ni transmettre ses secrets.
+3. Exécuter `composer install`, `php artisan key:generate`, `php artisan migrate`, `npm ci`, `npm run build`.
+4. Démarrer avec `php artisan serve`.
+
+La migration des autres écrans du frontend Next.js vers Blade reste à poursuivre; les projets sources `api-dsiawards` et `dsiawards` sont conservés séparément.
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
@@ -64,15 +77,3 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-## DSI Awards — projet Laravel unifié
-
-Ce dépôt combine l’API Laravel existante avec les premières vues web rendues par Blade. Les écrans de connexion, inscription, OTP, récupération du mot de passe et gestion des catégories sont dans `resources/views`; leur logique web est dans `app/Http/Controllers/Web`. Les routes API restent disponibles sous `/api`.
-
-### Démarrage local
-
-1. Installer PHP/Composer et Node.js.
-2. Copier `.env.example` vers `.env`, puis configurer localement la base de données et SMTP. Ne jamais versionner `.env` ni transmettre ses secrets.
-3. Exécuter `composer install`, `php artisan key:generate`, `php artisan migrate`, `npm ci`, `npm run build`.
-4. Démarrer avec `php artisan serve`.
-
-La migration des autres écrans du frontend Next.js vers Blade reste à poursuivre; les projets sources `api-dsiawards` et `dsiawards` sont conservés séparément.
