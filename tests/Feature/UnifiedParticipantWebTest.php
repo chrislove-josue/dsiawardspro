@@ -267,7 +267,24 @@ class UnifiedParticipantWebTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('Tableau de bord');
+            ->assertSee('Tableau de bord Admin')
+            ->assertSee('Soumissions reçues')
+            ->assertSee('Projets validés')
+            ->assertSee('Liste des soumissions reçues')
+            ->assertSee('Participant Example')
+            ->assertSee('Voir le dossier');
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard', ['category' => 'Innovation numérique', 'search' => 'Participant']))
+            ->assertOk()
+            ->assertSee('Participant Example')
+            ->assertSee('Innovation numérique');
+
+        $this->actingAs($admin)
+            ->get(route('admin.page', 'dsi-awards-dashboard'))
+            ->assertOk()
+            ->assertSee('Analyse DSI Awards')
+            ->assertSee('Liste des soumissions reçues');
 
         $this->actingAs($admin)
             ->get(route('admin.page', 'membres'))

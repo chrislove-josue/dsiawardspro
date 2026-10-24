@@ -19,7 +19,7 @@
                 @if ($resource === 'dashboard')
                     <div class="admin-dashboard-welcome">
                         <span class="eyebrow">Espace de gestion</span>
-                        <h1>Tableau de bord Admin</h1>
+                        <h1>{{ $title === 'Administration' ? 'Tableau de bord Admin' : $title }}</h1>
                         <p>Bienvenue sur votre espace de gestion DSI Awards</p>
                     </div>
                 @else
