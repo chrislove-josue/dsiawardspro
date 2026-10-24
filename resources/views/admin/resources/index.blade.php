@@ -25,6 +25,9 @@
         @if ($errors->any())
             <div class="flash flash-error" role="alert">{{ $errors->first() }}</div>
         @endif
+        @if (session('warning'))
+            <div class="flash flash-error" role="alert">{{ session('warning') }}</div>
+        @endif
 
         <nav class="admin-resource-nav" aria-label="Navigation administration">
             <a href="{{ route('admin.dashboard') }}">Tableau de bord</a>
@@ -62,6 +65,78 @@
                     <a class="button button-primary" href="{{ route('jury.dashboard') }}">Jury</a>
                 </div>
             </div>
+        @elseif ($resource === 'users')
+            <div class="panel">
+                <h2>Créer un compte administrateur</h2>
+                <form method="POST" action="{{ route('admin.members.store') }}" class="admin-create-form">
+                    @csrf
+                    <label>Nom<input name="name" value="{{ old('name') }}" required></label>
+                    <label>Adresse e-mail<input type="email" name="email" value="{{ old('email') }}" required></label>
+                    <label>Mot de passe initial<input type="password" name="password" minlength="8" required></label>
+                    <button class="button button-primary" type="submit">Créer le compte</button>
+                </form>
+            </div>
+        @elseif ($resource === 'programmes')
+            <div class="panel">
+                <h2>Nouveau programme</h2>
+                <form method="POST" action="{{ route('admin.programmes.store') }}" class="admin-create-form">
+                    @csrf
+                    <label>Titre<input name="title" required></label>
+                    <label>Période<input name="periode" required></label>
+                    <label>Statut
+                        <select name="statut">
+                            @foreach (['A venir', 'En cours', 'Effectué', 'Archivé'] as $status)
+                                <option value="{{ $status }}">{{ $status }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label>Prix solo<input name="prix_solo" type="number" min="0" step="0.01"></label>
+                    <label>Prix couple<input name="prix_couple" type="number" min="0" step="0.01"></label>
+                    <label class="field-wide">Détails<textarea name="detail" rows="3"></textarea></label>
+                    <button class="button button-primary" type="submit">Enregistrer le programme</button>
+                </form>
+            </div>
+        @elseif ($resource === 'nominees')
+            <div class="panel">
+                <h2>Créer une nomination</h2>
+                <form method="POST" action="{{ route('admin.nominees.store') }}" class="admin-create-form">
+                    @csrf
+                    <label>Candidature validée
+                        <select name="soumission_id" required>
+                            <option value="">Sélectionner une candidature</option>
+                            @foreach ($approvedSubmissions as $submission)
+                                <option value="{{ $submission->id }}">{{ $submission->nomPrenom }} — {{ $submission->titreProjet }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label>Catégories
+                        <select name="categorie_ids[]" multiple required>
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->id }}">{{ $category->nom }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label>Vidéo de présentation<input type="url" name="url_video"></label>
+                    <button class="button button-primary" type="submit">Créer la nomination</button>
+                </form>
+            </div>
+        @elseif ($resource === 'vote-settings')
+            <div class="panel">
+                <h2>Configurer la période de vote</h2>
+                <form method="POST" action="{{ route('admin.vote-settings.update') }}" class="admin-create-form">
+                    @csrf
+                    <label>Date de début<input type="datetime-local" name="date_debut" value="{{ $voteSettings?->date_debut ? \Illuminate\Support\Carbon::parse($voteSettings->date_debut)->format('Y-m-d\TH:i') : '' }}" required></label>
+                    <label>Date de fin<input type="datetime-local" name="date_fin" value="{{ $voteSettings?->date_fin ? \Illuminate\Support\Carbon::parse($voteSettings->date_fin)->format('Y-m-d\TH:i') : '' }}" required></label>
+                    <label>Statut
+                        <select name="statut" required>
+                            @foreach (['Activé', 'Désactivé'] as $status)
+                                <option value="{{ $status }}" @selected(($voteSettings?->statut ?? '') === $status)>{{ $status }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <button class="button button-primary" type="submit">Enregistrer les paramètres</button>
+                </form>
+            </div>
         @elseif ($resource === 'jury-settings')
             <div class="panel">
                 @foreach ($data as $label => $value)
@@ -69,6 +144,19 @@
                 @endforeach
             </div>
         @else
+            @if (in_array($resource, ['users', 'programmes'], true))
+                <div hidden>
+                    @foreach ($rows as $row)
+                        @if (isset($row['id']))
+                            <form id="edit-row-{{ $row['id'] }}" method="POST"
+                                  action="{{ $resource === 'users' ? route('admin.members.update', $row['id']) : route('admin.programmes.update', $row['id']) }}">
+                                @csrf
+                                @method('PUT')
+                            </form>
+                        @endif
+                    @endforeach
+                </div>
+            @endif
             <div class="panel table-panel">
                 <div class="table-heading">
                     <h2>{{ $title }}</h2>
@@ -86,6 +174,12 @@
                                 @if ($hasSubmissionLinks)
                                     <th>Actions</th>
                                 @endif
+                                @if (in_array($resource, ['participants', 'nominees'], true))
+                                    <th>Actions</th>
+                                @endif
+                                @if (in_array($resource, ['users', 'programmes'], true))
+                                    <th>Enregistrer</th>
+                                @endif
                                 @if ($isEvaluationPage)
                                     <th>Évaluation</th>
                                 @endif
@@ -98,10 +192,49 @@
                                         @if ($column === 'Dossier' || $column === 'Synthèse')
                                             @continue
                                         @endif
-                                        <td>{{ is_scalar($value) || $value === null ? ($value ?? '—') : json_encode($value) }}</td>
+                                        @if ($resource === 'users' && in_array($column, ['Nom', 'Email', 'Statut'], true))
+                                            <td><input form="edit-row-{{ $row['id'] }}" name="{{ ['Nom' => 'name', 'Email' => 'email', 'Statut' => 'statut'][$column] }}" value="{{ $value }}" aria-label="{{ $column }}" required></td>
+                                        @elseif ($resource === 'programmes' && in_array($column, ['Titre', 'Période', 'Statut', 'Prix solo', 'Prix couple'], true))
+                                            <td>
+                                                @if ($column === 'Statut')
+                                                    <select form="edit-row-{{ $row['id'] }}" name="statut">
+                                                        @foreach (['A venir', 'En cours', 'Effectué', 'Archivé'] as $status)
+                                                            <option value="{{ $status }}" @selected($value === $status)>{{ $status }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                @else
+                                                    <input form="edit-row-{{ $row['id'] }}" name="{{ ['Titre' => 'title', 'Période' => 'periode', 'Prix solo' => 'prix_solo', 'Prix couple' => 'prix_couple'][$column] }}" value="{{ $value }}" aria-label="{{ $column }}" @required(in_array($column, ['Titre', 'Période'], true))>
+                                                @endif
+                                            </td>
+                                        @else
+                                            <td>{{ is_scalar($value) || $value === null ? ($value ?? '—') : json_encode($value) }}</td>
+                                        @endif
                                     @endforeach
                                     @if (isset($row['Dossier']))
                                         <td><a href="{{ $row['Dossier'] }}">Ouvrir</a> · <a href="{{ $row['Synthèse'] }}">Synthèse</a></td>
+                                    @elseif ($resource === 'participants' && isset($row['id']))
+                                        <td>
+                                            <form method="POST" action="{{ route('admin.participants.decide', $row['id']) }}" class="admin-row-action">
+                                                @csrf
+                                                <select name="decision" required>
+                                                    <option value="">Décision</option>
+                                                    <option value="Validé">Valider</option>
+                                                    <option value="Rejeté">Rejeter</option>
+                                                </select>
+                                                <input name="reason" placeholder="Motif si rejet" aria-label="Motif de rejet">
+                                                <button class="button button-small button-primary" type="submit">Notifier</button>
+                                            </form>
+                                        </td>
+                                    @elseif ($resource === 'nominees' && isset($row['id']))
+                                        <td>
+                                            <form method="POST" action="{{ route('admin.nominees.delete', $row['id']) }}" onsubmit="return confirm('Supprimer cette nomination ?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button class="button button-small button-danger" type="submit">Supprimer</button>
+                                            </form>
+                                        </td>
+                                    @elseif (in_array($resource, ['users', 'programmes'], true) && isset($row['id']))
+                                        <td><button form="edit-row-{{ $row['id'] }}" class="button button-small button-primary" type="submit">Enregistrer</button></td>
                                     @elseif ($isEvaluationPage && isset($row['id']))
                                         <td>
                                             <form method="POST" action="{{ in_array($resource, ['keynotes', 'valid-keynotes'], true) ? route('jury.keynote.evaluate', $row['id']) : route('jury.expert.evaluate', $row['id']) }}" class="jury-evaluation-form">

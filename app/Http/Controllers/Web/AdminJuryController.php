@@ -7,6 +7,8 @@ use App\Mail\CandidatureRejetee;
 use App\Mail\CandidatureSelectionnee;
 use App\Mail\KeynoteRejetee;
 use App\Mail\KeynoteSelectionnee;
+use App\Mail\Rejection;
+use App\Mail\Validation as ParticipantValidation;
 use App\Models\Assistant;
 use App\Models\CandidatureExpert;
 use App\Models\categorie;
@@ -14,6 +16,7 @@ use App\Models\Keynote;
 use App\Models\nominee;
 use App\Models\Panel;
 use App\Models\Parrainage;
+use App\Models\ParametreVote;
 use App\Models\Programme;
 use App\Models\Soumission;
 use App\Models\SoumissionFileRecoveryRequest;
@@ -23,9 +26,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AdminJuryController extends Controller
@@ -209,6 +214,145 @@ class AdminJuryController extends Controller
         return back()->with('status', 'Statut de candidature mis à jour.');
     }
 
+    public function storeAdminUser(Request $request): RedirectResponse
+    {
+        $this->authorizeAdmin();
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8'],
+        ]);
+        User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'role_id' => '1',
+            'statut' => 'Actif',
+        ]);
+
+        return back()->with('status', 'Compte administrateur créé.');
+    }
+
+    public function updateAdminUser(Request $request, User $user): RedirectResponse
+    {
+        $this->authorizeAdmin();
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'statut' => ['required', 'string', 'max:50'],
+        ]);
+        $user->update($validated);
+
+        return back()->with('status', 'Compte utilisateur mis à jour.');
+    }
+
+    public function storeProgramme(Request $request): RedirectResponse
+    {
+        $this->authorizeAdmin();
+        $validated = $request->validate($this->programmeRules());
+        Programme::create($validated + [
+            'afficher_sur' => 'Non',
+            'user_id' => $request->user()->id,
+        ]);
+
+        return back()->with('status', 'Programme enregistré.');
+    }
+
+    public function updateProgramme(Request $request, Programme $programme): RedirectResponse
+    {
+        $this->authorizeAdmin();
+        $validated = $request->validate($this->programmeRules());
+        $programme->update($validated + ['user_id' => $request->user()->id]);
+
+        return back()->with('status', 'Programme mis à jour.');
+    }
+
+    public function storeNominee(Request $request): RedirectResponse
+    {
+        $this->authorizeAdmin();
+        $validated = $request->validate([
+            'soumission_id' => ['required', 'integer', 'exists:soumissions,id'],
+            'url_video' => ['nullable', 'url', 'max:2048'],
+            'categorie_ids' => ['required', 'array', 'min:1'],
+            'categorie_ids.*' => ['required', 'integer', 'exists:categories,id'],
+        ]);
+        $submission = Soumission::findOrFail($validated['soumission_id']);
+        abort_unless($submission->statut === 'Validé', 422, 'La candidature doit être validée avant une nomination.');
+
+        DB::transaction(function () use ($validated, $request) {
+            foreach ($validated['categorie_ids'] as $categoryId) {
+                nominee::updateOrCreate(
+                    ['soumission_id' => $validated['soumission_id'], 'categorie_id' => $categoryId],
+                    [
+                        'code' => nominee::generateCode(),
+                        'url_video' => $validated['url_video'] ?? null,
+                        'user_id' => $request->user()->id,
+                        'nombre_vote' => 0,
+                    ]
+                );
+            }
+        });
+
+        return back()->with('status', 'Nomination créée ou mise à jour.');
+    }
+
+    public function deleteNominee(nominee $nominee): RedirectResponse
+    {
+        $this->authorizeAdmin();
+        $nominee->delete();
+
+        return back()->with('status', 'Nomination supprimée.');
+    }
+
+    public function saveVoteSettings(Request $request): RedirectResponse
+    {
+        $this->authorizeAdmin();
+        $validated = $request->validate([
+            'date_debut' => ['required', 'date'],
+            'date_fin' => ['required', 'date', 'after:date_debut'],
+            'statut' => ['required', 'in:Activé,Désactivé'],
+        ]);
+        ParametreVote::updateOrCreate(['id' => 1], $validated);
+
+        return back()->with('status', 'Paramètres de vote enregistrés.');
+    }
+
+    public function decideParticipant(Request $request, Assistant $assistant): RedirectResponse
+    {
+        $this->authorizeAdmin();
+        $validated = $request->validate([
+            'decision' => ['required', 'in:Validé,Rejeté'],
+            'reason' => ['required_if:decision,Rejeté', 'nullable', 'string', 'max:2000'],
+        ]);
+        $assistant->update(['statut' => $validated['decision']]);
+
+        try {
+            if ($validated['decision'] === 'Validé') {
+                $titles = $assistant->programmes()->pluck('title')->implode(', ');
+                Mail::to($assistant->email)->send(new ParticipantValidation([
+                    'nom' => $assistant->nom,
+                    'titres' => $titles,
+                    'formule' => $assistant->formule,
+                ]));
+            } else {
+                Mail::to($assistant->email)->send(new Rejection([
+                    'nom' => $assistant->nom,
+                    'reason' => $validated['reason'],
+                ]));
+            }
+        } catch (\Throwable $exception) {
+            Log::error('Échec de la notification après décision sur une participation.', [
+                'assistant_id' => $assistant->id,
+                'decision' => $validated['decision'],
+                'error' => $exception->getMessage(),
+            ]);
+
+            return back()->with('warning', 'Décision enregistrée, mais la notification par e-mail a échoué.');
+        }
+
+        return back()->with('status', 'Décision enregistrée et participant notifié.');
+    }
+
     private function renderPage(string $title, string $resource, array $data): View
     {
         return view('admin.resources.index', [
@@ -217,7 +361,24 @@ class AdminJuryController extends Controller
             'data' => $data,
             'navigation' => self::ADMIN_PAGES,
             'juryNavigation' => self::JURY_PAGES,
+            'categories' => $resource === 'nominees' ? categorie::orderBy('nom')->get() : collect(),
+            'approvedSubmissions' => $resource === 'nominees'
+                ? Soumission::where('statut', 'Validé')->orderBy('nomPrenom')->get(['id', 'nomPrenom', 'titreProjet'])
+                : collect(),
+            'voteSettings' => $resource === 'vote-settings' ? ParametreVote::first() : null,
         ]);
+    }
+
+    private function programmeRules(): array
+    {
+        return [
+            'periode' => ['required', 'string', 'max:255'],
+            'title' => ['required', 'string', 'max:255'],
+            'statut' => ['required', 'in:En cours,Effectué,A venir,Archivé'],
+            'prix_solo' => ['nullable', 'numeric', 'min:0'],
+            'prix_couple' => ['nullable', 'numeric', 'min:0'],
+            'detail' => ['nullable', 'string'],
+        ];
     }
 
     private function dashboardStats(): array

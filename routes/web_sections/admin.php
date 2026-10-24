@@ -17,6 +17,15 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/soumission/{soumission}', [AdminJuryController::class, 'submission'])->name('submission.show');
     Route::put('/soumission/{soumission}/statut', [AdminJuryController::class, 'updateSubmissionStatus'])
         ->name('submission.status');
+    Route::post('/membres', [AdminJuryController::class, 'storeAdminUser'])->name('members.store');
+    Route::put('/membres/{user}', [AdminJuryController::class, 'updateAdminUser'])->name('members.update');
+    Route::post('/programme', [AdminJuryController::class, 'storeProgramme'])->name('programmes.store');
+    Route::put('/programme/{programme}', [AdminJuryController::class, 'updateProgramme'])->name('programmes.update');
+    Route::post('/nominer', [AdminJuryController::class, 'storeNominee'])->name('nominees.store');
+    Route::delete('/nominer/{nominee}', [AdminJuryController::class, 'deleteNominee'])->name('nominees.delete');
+    Route::post('/parametre', [AdminJuryController::class, 'saveVoteSettings'])->name('vote-settings.update');
+    Route::post('/participants/{assistant}/decision', [AdminJuryController::class, 'decideParticipant'])
+        ->name('participants.decide');
     Route::get('/{page}', [AdminJuryController::class, 'adminPage'])->name('page');
 });
 

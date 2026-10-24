@@ -263,6 +263,13 @@ td { padding: 12px 10px; }
 .admin-status-form { align-items: end; border-top: 1px solid #edf2f0; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; padding-top: 18px; }
 .admin-status-form label { color: #37534f; display: grid; font-size: 13px; font-weight: 700; gap: 6px; }
 .admin-status-form select { background: #fbfdfc; border: 1px solid #d7e4e0; border-radius: 8px; min-height: 42px; padding: 8px 12px; }
+.admin-create-form { align-items: end; display: grid; gap: 13px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-top: 18px; }
+.admin-create-form label { color: #37534f; display: grid; font-size: 12px; font-weight: 700; gap: 6px; }
+.admin-create-form input, .admin-create-form select, .admin-create-form textarea,
+.table-scroll td input, .table-scroll td select { background: #fbfdfc; border: 1px solid #d7e4e0; border-radius: 7px; color: #183b37; min-height: 38px; padding: 7px 9px; }
+.admin-row-action { display: grid; gap: 8px; min-width: 150px; }
+.admin-row-action select, .admin-row-action input { background: #fbfdfc; border: 1px solid #d7e4e0; border-radius: 7px; min-height: 36px; padding: 6px 8px; }
+.button-danger { background: #a63e3e; color: white; }
 .recovery-shell { background: linear-gradient(135deg, #e8f4f1, #f8fbfa 58%, #f3edda); min-height: 60vh; padding: 56px 20px; }
 .recovery-card { background: #fff; border: 1px solid #e0eae7; border-radius: 18px; box-shadow: 0 20px 60px #17464018; margin: 0 auto; max-width: 760px; padding: clamp(22px, 5vw, 42px); }
 .recovery-card h1 { font-size: clamp(28px, 4vw, 38px); margin: 10px 0 18px; }

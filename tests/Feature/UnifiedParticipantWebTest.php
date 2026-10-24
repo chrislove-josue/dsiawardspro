@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Mail\SoumissionConfirmee;
+use App\Mail\CandidatureSelectionnee;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
@@ -248,6 +249,7 @@ class UnifiedParticipantWebTest extends TestCase
 
     public function test_jury_can_review_expert_applications_and_save_a_score(): void
     {
+        Mail::fake();
         $jury = $this->participant('jury-review@example.com');
         $jury->update(['role_id' => '3']);
         $candidature = \App\Models\CandidatureExpert::create([
@@ -266,6 +268,7 @@ class UnifiedParticipantWebTest extends TestCase
             ->post(route('jury.expert.evaluate', $candidature), [
                 'note_jury' => 17,
                 'commentaire_jury' => 'Dossier pertinent',
+                'statut' => 'selectionne',
             ])
             ->assertRedirect()
             ->assertSessionHas('status');
@@ -274,7 +277,9 @@ class UnifiedParticipantWebTest extends TestCase
             'id' => $candidature->id,
             'note_jury' => 17,
             'commentaire_jury' => 'Dossier pertinent',
+            'statut' => 'selectionne',
         ]);
+        Mail::assertSent(CandidatureSelectionnee::class, fn (CandidatureSelectionnee $mail) => $mail->hasTo('jane@example.com'));
     }
 
     public function test_recovery_link_page_is_available_without_authentication_and_not_cached(): void
