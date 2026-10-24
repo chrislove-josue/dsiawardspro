@@ -5,7 +5,8 @@
 @section('content')
     @php
         $isStats = in_array($resource, ['dashboard', 'jury-dashboard'], true);
-        $rows = array_values($data);
+        $paginatedRows = $data instanceof \Illuminate\Pagination\LengthAwarePaginator;
+        $rows = $paginatedRows ? $data->items() : array_values($data);
         $columns = $rows && is_array($rows[0]) ? array_keys($rows[0]) : [];
         $hasSubmissionLinks = $rows && isset($rows[0]['Dossier']);
         $isJuryPage = in_array($resource, ['jury-dashboard', 'jury-settings', 'expert-applications', 'reserved-experts', 'valid-experts', 'keynotes', 'valid-keynotes', 'panels'], true);
@@ -275,7 +276,7 @@
             <div class="panel table-panel">
                 <div class="table-heading">
                     <h2>{{ $resource === 'participants' ? 'Liste des participants' : $title }}</h2>
-                    <span class="muted">{{ count($rows) }} résultat(s) affiché(s)</span>
+                    <span class="muted">{{ $paginatedRows ? $data->total() : count($rows) }} résultat(s)</span>
                 </div>
                 @if ($resource === 'participants')
                     <form method="GET" action="{{ route('admin.page', 'participants') }}" class="admin-list-search">
@@ -427,6 +428,11 @@
                         </tbody>
                     </table>
                 </div>
+                @if ($paginatedRows)
+                    <div class="admin-dashboard-pagination">
+                        @include('admin.partials.pagination', ['paginator' => $data])
+                    </div>
+                @endif
             </div>
         @endif
         @endif

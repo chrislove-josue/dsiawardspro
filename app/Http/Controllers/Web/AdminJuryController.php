@@ -597,7 +597,7 @@ class AdminJuryController extends Controller
         ];
     }
 
-    private function resourceRows(string $resource, ?Request $request = null): array
+    private function resourceRows(string $resource, ?Request $request = null): array|LengthAwarePaginator
     {
         return match ($resource) {
             'dashboard' => $this->dashboardStats(),
@@ -607,7 +607,7 @@ class AdminJuryController extends Controller
                 'Keynotes' => Keynote::count(),
                 'En attente' => CandidatureExpert::whereIn('statut', ['nouvelle', 'en_etude'])->count(),
             ],
-            'soumissions' => Soumission::latest()->limit(200)->get()->map(fn (Soumission $item) => [
+            'soumissions' => $this->paginateRows(Soumission::latest(), fn (Soumission $item) => [
                 'id' => $item->id,
                 'Candidat' => $item->nomPrenom,
                 'Email' => $item->email,
@@ -617,12 +617,12 @@ class AdminJuryController extends Controller
                 'Soumise le' => $item->created_at?->format('d/m/Y'),
                 'Dossier' => route('admin.submission.show', $item),
                 'Synthèse' => route('admin.submission.synthesis', $item),
-            ])->all(),
+            ]),
             'incomplete-submissions' => $this->incompleteSubmissions($request),
             'complete-submissions' => $this->completeSubmissions($request),
             'preselected-submissions' => $this->preselectedSubmissions(),
-            'submission-inventory' => $this->submissionInventory(),
-            'participants' => Assistant::query()
+            'submission-inventory' => $this->submissionInventory($request),
+            'participants' => $this->paginateRows(Assistant::query()
                 ->when(trim((string) ($request?->query('search') ?? '')) !== '', function (Builder $query) use ($request) {
                     $search = trim((string) $request->query('search'));
                     $query->where(function (Builder $query) use ($search) {
@@ -630,33 +630,32 @@ class AdminJuryController extends Controller
                             ->orWhere('email', 'like', '%' . $search . '%');
                     });
                 })
-                ->latest()
-                ->limit(200)->get()->map(fn (Assistant $item) => [
+                ->latest(), fn (Assistant $item) => [
                     'id' => $item->id,
                     'Type' => $item->payment_id ? 'Payant' : 'Gratuit',
                     'Participant' => $item->nom . ' · ' . $item->email,
                     'Profil' => $item->profil . ($item->nom_sponsor ? ' · ' . $item->nom_sponsor : ''),
                     'Statut' => $item->statut,
                     'Date d’inscription' => $item->created_at?->format('d/m/Y'),
-                ])->all(),
-            'users' => User::latest()->limit(200)->get()->map(fn (User $item) => [
+                ]),
+            'users' => $this->paginateRows(User::latest(), fn (User $item) => [
                 'id' => $item->id,
                 'Nom' => $item->name,
                 'Email' => $item->email,
                 'Téléphone' => $item->telephone,
                 'Rôle' => DB::table('roles')->where('id', $item->role_id)->value('libelle') ?? $item->role_id,
                 'Statut' => $item->statut,
-            ])->all(),
-            'nominees' => nominee::with(['soumission:id,nomPrenom,titreProjet', 'categorie:id,nom'])
-                ->latest()->limit(200)->get()->map(fn (nominee $item) => [
+            ]),
+            'nominees' => $this->paginateRows(nominee::with(['soumission:id,nomPrenom,titreProjet', 'categorie:id,nom'])
+                ->latest(), fn (nominee $item) => [
                     'id' => $item->id,
                     'Code' => $item->code,
                     'Candidat' => $item->soumission?->nomPrenom,
                     'Projet' => $item->soumission?->titreProjet,
                     'Catégorie' => $item->categorie?->nom,
                     'Votes' => $item->nombre_vote,
-                ])->all(),
-            'votes' => vote::with('nominee:id,code')->latest()->limit(200)->get()->map(fn (vote $item) => [
+                ]),
+            'votes' => $this->paginateRows(vote::with('nominee:id,code')->latest(), fn (vote $item) => [
                 'id' => $item->id,
                 'Nomination' => $item->nominee?->code,
                 'Type' => $item->type,
@@ -664,8 +663,8 @@ class AdminJuryController extends Controller
                 'Montant' => $item->montant,
                 'Statut' => $item->statut,
                 'Date' => $item->created_at?->format('d/m/Y H:i'),
-            ])->all(),
-            'programmes' => Programme::latest()->limit(200)->get()->map(fn (Programme $item) => [
+            ]),
+            'programmes' => $this->paginateRows(Programme::latest(), fn (Programme $item) => [
                 'id' => $item->id,
                 'Titre' => $item->title,
                 'Période' => $item->periode,
@@ -673,17 +672,17 @@ class AdminJuryController extends Controller
                 'Prix solo' => $item->prix_solo,
                 'Prix couple' => $item->prix_couple,
                 'Affiché sur' => $item->afficher_sur,
-            ])->all(),
-            'parrainages' => Parrainage::latest()->limit(200)->get()->map(fn (Parrainage $item) => [
+            ]),
+            'parrainages' => $this->paginateRows(Parrainage::latest(), fn (Parrainage $item) => [
                 'id' => $item->id,
                 'Nom' => trim(($item->prenom ?? '') . ' ' . ($item->nom ?? '')),
                 'Email' => $item->email,
                 'Entreprise' => $item->entreprise,
                 'Téléphone' => $item->numero,
                 'Date' => $item->created_at?->format('d/m/Y'),
-            ])->all(),
-            'expert-applications' => CandidatureExpert::with('panel:id,titre')
-                ->latest()->limit(200)->get()->map(fn (CandidatureExpert $item) => [
+            ]),
+            'expert-applications' => $this->paginateRows(CandidatureExpert::with('panel:id,titre')
+                ->latest(), fn (CandidatureExpert $item) => [
                     'id' => $item->id,
                     'Nom' => trim(($item->prenom ?? '') . ' ' . ($item->nom ?? '')),
                     'Email' => $item->email,
@@ -694,10 +693,10 @@ class AdminJuryController extends Controller
                     'Statut' => $item->statut,
                     'Note jury' => $item->note_jury,
                     'Commentaire jury' => $item->commentaire_jury,
-                ])->all(),
+                ]),
             'reserved-experts' => $this->expertRows('reserve'),
             'valid-experts' => $this->expertRows('selectionne'),
-            'keynotes' => Keynote::latest()->limit(200)->get()->map(fn (Keynote $item) => [
+            'keynotes' => $this->paginateRows(Keynote::latest(), fn (Keynote $item) => [
                 'id' => $item->id,
                 'Titre' => $item->titre,
                 'Intervenant' => $item->nom_intervenant,
@@ -707,9 +706,8 @@ class AdminJuryController extends Controller
                 'Statut' => $item->statut,
                 'Note jury' => $item->note_jury,
                 'Commentaire jury' => $item->commentaire_jury,
-            ])->all(),
-            'valid-keynotes' => Keynote::where('statut', 'valide')->latest()->limit(200)->get()
-                ->map(fn (Keynote $item) => [
+            ]),
+            'valid-keynotes' => $this->paginateRows(Keynote::where('statut', 'valide')->latest(), fn (Keynote $item) => [
                     'id' => $item->id,
                     'Titre' => $item->titre,
                     'Intervenant' => $item->nom_intervenant,
@@ -719,15 +717,15 @@ class AdminJuryController extends Controller
                     'Statut' => $item->statut,
                     'Note jury' => $item->note_jury,
                     'Commentaire jury' => $item->commentaire_jury,
-                ])->all(),
-            'panels' => Panel::latest()->limit(200)->get()->map(fn (Panel $item) => [
+                ]),
+            'panels' => $this->paginateRows(Panel::latest(), fn (Panel $item) => [
                 'id' => $item->id,
                 'Titre' => $item->titre,
                 'Objectif' => $item->objectif,
                 'Statut' => $item->statut,
-            ])->all(),
-            'recoveries' => SoumissionFileRecoveryRequest::with('soumission:id,nomPrenom,email,titreProjet')
-                ->latest()->limit(200)->get()->map(fn (SoumissionFileRecoveryRequest $item) => [
+            ]),
+            'recoveries' => $this->paginateRows(SoumissionFileRecoveryRequest::with('soumission:id,nomPrenom,email,titreProjet')
+                ->latest(), fn (SoumissionFileRecoveryRequest $item) => [
                     'id' => $item->id,
                     'Candidat' => $item->soumission?->nomPrenom,
                     'Email' => $item->soumission?->email,
@@ -735,14 +733,13 @@ class AdminJuryController extends Controller
                     'Fichiers' => collect($item->requested_files)->pluck('name')->implode(', '),
                     'Statut' => $item->status,
                     'Expire le' => $item->expires_at?->format('d/m/Y H:i'),
-                ])->all(),
-            'vote-settings' => DB::table('parametre_votes')->orderByDesc('id')->limit(20)->get()
-                ->map(fn ($item) => [
+                ]),
+            'vote-settings' => $this->paginateRows(DB::table('parametre_votes')->orderByDesc('id'), fn ($item) => [
                     'id' => $item->id,
                     'Début' => $item->date_debut,
                     'Fin' => $item->date_fin,
                     'Statut' => $item->statut,
-                ])->all(),
+                ]),
             'jury-settings' => [
                 'Juré connecté' => auth()->user()->name,
                 'Adresse e-mail' => auth()->user()->email,
@@ -751,10 +748,11 @@ class AdminJuryController extends Controller
         };
     }
 
-    private function expertRows(string $status): array
+    private function expertRows(string $status): LengthAwarePaginator
     {
-        return CandidatureExpert::with('panel:id,titre')->where('statut', $status)
-            ->latest()->limit(200)->get()->map(fn (CandidatureExpert $item) => [
+        return $this->paginateRows(
+            CandidatureExpert::with('panel:id,titre')->where('statut', $status)->latest(),
+            fn (CandidatureExpert $item) => [
                 'id' => $item->id,
                 'Nom' => trim(($item->prenom ?? '') . ' ' . ($item->nom ?? '')),
                 'Email' => $item->email,
@@ -765,7 +763,8 @@ class AdminJuryController extends Controller
                 'Statut' => $item->statut,
                 'Note jury' => $item->note_jury,
                 'Commentaire jury' => $item->commentaire_jury,
-            ])->all();
+            ]
+        );
     }
 
     private function notifyExpertDecision(CandidatureExpert $candidature): bool
@@ -824,7 +823,7 @@ class AdminJuryController extends Controller
         return true;
     }
 
-    private function incompleteSubmissions(?Request $request): array
+    private function incompleteSubmissions(?Request $request): LengthAwarePaginator
     {
         $aboutis = $this->aboutisCategories();
         $query = Soumission::query()
@@ -838,10 +837,10 @@ class AdminJuryController extends Controller
             $query->where('categorie', $request->input('categorie'));
         }
 
-        return $this->submissionListRows($query->latest('id')->limit(200)->get());
+        return $this->submissionListRows($query->latest('id')->paginate(15)->withQueryString());
     }
 
-    private function completeSubmissions(?Request $request): array
+    private function completeSubmissions(?Request $request): LengthAwarePaginator
     {
         $query = $this->requiredSubmissionFields(Soumission::query())
             ->where(function ($query) {
@@ -870,23 +869,27 @@ class AdminJuryController extends Controller
             return $photo !== '' && $storage->exists($photo)
                 && count($files) > 0
                 && collect($files)->every(fn ($path) => $storage->exists($path));
-        })->take(200);
+        })->values();
 
-        return $this->submissionListRows($submissions);
+        return $this->submissionListRows($this->paginateCollection($submissions, $request));
     }
 
-    private function preselectedSubmissions(): array
+    private function preselectedSubmissions(): LengthAwarePaginator
     {
         return $this->submissionListRows(
-            Soumission::where('statut', 'Validé')->orderBy('categorie')->orderBy('nomPrenom')->limit(200)->get()
+            Soumission::where('statut', 'Validé')
+                ->orderBy('categorie')
+                ->orderBy('nomPrenom')
+                ->paginate(15)
+                ->withQueryString()
         );
     }
 
-    private function submissionInventory(): array
+    private function submissionInventory(?Request $request): LengthAwarePaginator
     {
         $storage = Storage::disk('public');
 
-        return $this->requiredSubmissionFields(Soumission::query())->latest('id')->limit(200)->get()
+        $rows = $this->requiredSubmissionFields(Soumission::query())->latest('id')->get()
             ->flatMap(function (Soumission $submission) use ($storage) {
                 $files = array_filter(array_merge(
                     [['type' => 'photo', 'path' => $submission->photo]],
@@ -908,12 +911,15 @@ class AdminJuryController extends Controller
                         'recovery_path' => $path,
                     ];
                 });
-            })->all();
+            })
+            ->values();
+
+        return $this->paginateCollection($rows, $request);
     }
 
-    private function submissionListRows(iterable $submissions): array
+    private function submissionListRows(iterable $submissions): array|LengthAwarePaginator
     {
-        return collect($submissions)->map(fn (Soumission $item) => [
+        $map = fn (Soumission $item) => [
             'id' => $item->id,
             'Candidat' => $item->nomPrenom,
             'Email' => $item->email,
@@ -924,7 +930,36 @@ class AdminJuryController extends Controller
             'Soumise le' => $item->created_at?->format('d/m/Y'),
             'Dossier' => route('admin.submission.show', $item),
             'Synthèse' => route('admin.submission.synthesis', $item),
-        ])->all();
+        ];
+
+        if ($submissions instanceof LengthAwarePaginator) {
+            return $submissions->through($map);
+        }
+
+        return collect($submissions)->map($map)->all();
+    }
+
+    private function paginateRows($query, callable $map): LengthAwarePaginator
+    {
+        return $query->paginate(15)->withQueryString()->through($map);
+    }
+
+    private function paginateCollection(iterable $items, ?Request $request): LengthAwarePaginator
+    {
+        $items = collect($items)->values();
+        $perPage = 15;
+        $page = LengthAwarePaginator::resolveCurrentPage('page');
+
+        return (new LengthAwarePaginator(
+            $items->forPage($page, $perPage)->values(),
+            $items->count(),
+            $perPage,
+            $page,
+            [
+                'path' => LengthAwarePaginator::resolveCurrentPath(),
+                'pageName' => 'page',
+            ]
+        ))->appends($request?->query() ?? []);
     }
 
     private function requiredSubmissionFields(Builder $query): Builder
