@@ -16,8 +16,9 @@
                 <div class="flash flash-error" role="alert">{{ $errors->first() }}</div>
             @endif
 
-            <form method="POST" action="{{ route('login.submit') }}" class="form-stack">
+            <form id="login-form" method="POST" action="{{ route('login.submit') }}" class="form-stack">
                 @csrf
+                <input id="captcha-token" name="captcha" type="hidden" value="">
                 <label for="email">Adresse email</label>
                 <input id="email" name="email" type="email" autocomplete="username"
                        value="{{ old('email') }}" placeholder="votre@email.com" required autofocus>
@@ -31,8 +32,30 @@
                 @if (config('services.recaptcha.site_key'))
                     <div class="captcha-container">
                         <div class="g-recaptcha"
-                             data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+                             data-sitekey="{{ config('services.recaptcha.site_key') }}"
+                             data-callback="onLoginCaptcha"
+                             data-expired-callback="onLoginCaptchaExpired"></div>
                     </div>
+                    <p id="captcha-error" class="flash flash-error" role="alert" hidden>
+                        Veuillez valider le reCAPTCHA avant de continuer.
+                    </p>
+                    <script>
+                        window.onLoginCaptcha = function (token) {
+                            document.getElementById('captcha-token').value = token;
+                            document.getElementById('captcha-error').hidden = true;
+                        };
+
+                        window.onLoginCaptchaExpired = function () {
+                            document.getElementById('captcha-token').value = '';
+                        };
+
+                        document.getElementById('login-form').addEventListener('submit', function (event) {
+                            if (!document.getElementById('captcha-token').value) {
+                                event.preventDefault();
+                                document.getElementById('captcha-error').hidden = false;
+                            }
+                        });
+                    </script>
                     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
                 @endif
 

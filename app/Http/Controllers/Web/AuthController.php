@@ -12,7 +12,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
@@ -30,44 +29,11 @@ class AuthController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
-        $captchaEnabled = (bool) config('services.recaptcha.site_key');
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
-            'g-recaptcha-response' => [$captchaEnabled ? 'required' : 'nullable', 'string'],
+            'captcha' => ['nullable', 'string'],
         ]);
-
-        if ($captchaEnabled) {
-            $secret = config('services.recaptcha.secret_key');
-
-            if (! $secret) {
-                Log::error('Connexion CAPTCHA refusée : RECAPTCHA_SECRET_KEY manquante.');
-
-                return back()->withInput($request->only('email'))
-                    ->withErrors(['captcha' => 'Le service CAPTCHA n’est pas configuré. Veuillez contacter l’administrateur.']);
-            }
-
-            try {
-                $captchaResponse = Http::asForm()->timeout(5)->post(
-                    'https://www.google.com/recaptcha/api/siteverify',
-                    [
-                        'secret' => $secret,
-                        'response' => $credentials['g-recaptcha-response'],
-                        'remoteip' => $request->ip(),
-                    ]
-                );
-            } catch (\Illuminate\Http\Client\ConnectionException $exception) {
-                Log::warning('Vérification reCAPTCHA indisponible.', ['exception' => $exception]);
-
-                return back()->withInput($request->only('email'))
-                    ->withErrors(['captcha' => 'La vérification CAPTCHA est temporairement indisponible. Veuillez réessayer.']);
-            }
-
-            if (! $captchaResponse->successful() || $captchaResponse->json('success') !== true) {
-                return back()->withInput($request->only('email'))
-                    ->withErrors(['captcha' => 'Veuillez valider le CAPTCHA avant de continuer.']);
-            }
-        }
 
         $email = strtolower(trim($credentials['email']));
 
