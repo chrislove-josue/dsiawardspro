@@ -13,12 +13,20 @@
         $isEvaluationPage = $isExpertPage || in_array($resource, ['keynotes', 'valid-keynotes'], true);
     @endphp
 
-    <section class="dashboard-shell">
+    <section class="dashboard-shell {{ $resource === 'dashboard' ? 'admin-dashboard-shell' : '' }}">
         <div class="page-heading">
             <div>
-                <span class="eyebrow">{{ str_starts_with($resource, 'jury') || $resource === 'expert-applications' || $resource === 'keynotes' || $resource === 'panels' ? 'Espace jury' : 'Administration' }}</span>
-                <h1>{{ $title }}</h1>
-                <p class="muted">Données synchronisées avec la base du projet Laravel.</p>
+                @if ($resource === 'dashboard')
+                    <div class="admin-dashboard-welcome">
+                        <span class="eyebrow">Espace de gestion</span>
+                        <h1>Tableau de bord Admin</h1>
+                        <p>Bienvenue sur votre espace de gestion DSI Awards</p>
+                    </div>
+                @else
+                    <span class="eyebrow">{{ str_starts_with($resource, 'jury') || $resource === 'expert-applications' || $resource === 'keynotes' || $resource === 'panels' ? 'Espace jury' : 'Administration' }}</span>
+                    <h1>{{ $title }}</h1>
+                    <p class="muted">Données synchronisées avec la base du projet Laravel.</p>
+                @endif
             </div>
         </div>
 
@@ -46,25 +54,113 @@
         @endif
 
         @if ($isStats)
-            <div class="admin-stat-grid">
-                @foreach ($data as $label => $value)
-                    <article class="admin-stat-card">
-                        <span>{{ $label }}</span>
-                        <strong>{{ $value }}</strong>
+            @if ($resource === 'dashboard')
+                <div class="admin-dashboard-stats">
+                    <article class="admin-dashboard-stat admin-dashboard-stat-submissions">
+                        <span class="admin-dashboard-stat-icon" aria-hidden="true">▤</span>
+                        <div>
+                            <h2>Soumissions</h2>
+                            <strong>{{ number_format($submissionCount, 0, ',', ' ') }}</strong>
+                            <p>Soumissions reçues</p>
+                        </div>
                     </article>
-                @endforeach
-            </div>
-
-            <div class="panel">
-                <h2>Accès rapides</h2>
-                <div class="admin-quick-links">
-                    <a class="button button-primary" href="{{ route('admin.page', 'soumissions-completes') }}">Candidatures</a>
-                    <a class="button button-primary" href="{{ route('admin.page', 'participants') }}">Participants</a>
-                    <a class="button button-primary" href="{{ route('admin.page', 'programme') }}">Programmes</a>
-                    <a class="button button-primary" href="{{ route('admin.categories.index') }}">Catégories</a>
-                    <a class="button button-primary" href="{{ route('jury.dashboard') }}">Jury</a>
+                    <article class="admin-dashboard-stat admin-dashboard-stat-approved">
+                        <span class="admin-dashboard-stat-icon" aria-hidden="true">✓</span>
+                        <div>
+                            <h2>Projets validés</h2>
+                            <strong>{{ number_format($validatedCount, 0, ',', ' ') }}</strong>
+                            <p>Nombre total</p>
+                        </div>
+                    </article>
+                    <article class="admin-dashboard-stat admin-dashboard-stat-rejected">
+                        <span class="admin-dashboard-stat-icon" aria-hidden="true">×</span>
+                        <div>
+                            <h2>Projets rejetés</h2>
+                            <strong>{{ number_format($rejectedCount, 0, ',', ' ') }}</strong>
+                            <p>Nombre total</p>
+                        </div>
+                    </article>
                 </div>
-            </div>
+
+                <section class="admin-dashboard-submissions panel">
+                    <header class="admin-dashboard-submissions-header">
+                        <h2><span aria-hidden="true">▦</span> Liste des soumissions reçues</h2>
+                        <a class="button button-primary button-small" href="{{ route('admin.page', 'soumissions-completes') }}">Gérer les candidatures</a>
+                    </header>
+                    <form method="GET" action="{{ route('admin.dashboard') }}" class="admin-dashboard-filters">
+                        <label class="sr-only" for="dashboard-category">Filtrer les candidatures par catégorie</label>
+                        <select id="dashboard-category" name="category">
+                            <option value="">Toutes les catégories</option>
+                            @foreach ($submissionCategories as $category)
+                                <option value="{{ $category }}" @selected($selectedCategory === $category)>{{ $category }}</option>
+                            @endforeach
+                        </select>
+                        <label class="sr-only" for="dashboard-search">Rechercher une candidature</label>
+                        <input id="dashboard-search" type="search" name="search" value="{{ $submissionSearch }}" placeholder="Rechercher un nom ou un email…">
+                        <button class="button button-primary button-small" type="submit">Rechercher</button>
+                        @if ($selectedCategory !== '' || $submissionSearch !== '')
+                            <a class="text-link" href="{{ route('admin.dashboard') }}">Effacer les filtres</a>
+                        @endif
+                    </form>
+                    <div class="table-scroll admin-dashboard-table-wrap">
+                        <table class="admin-dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Nom &amp; prénom</th>
+                                    <th>Email</th>
+                                    <th>Ville</th>
+                                    <th>Catégorie</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($dashboardSubmissions as $submission)
+                                    <tr>
+                                        <td data-label="Nom & prénom">{{ $submission->nomPrenom ?: '—' }}</td>
+                                        <td data-label="Email">{{ $submission->email ?: '—' }}</td>
+                                        <td data-label="Ville">{{ $submission->ville ?: '—' }}</td>
+                                        <td data-label="Catégorie">{{ $submission->categorie ?: '—' }}</td>
+                                        <td data-label="Statut">
+                                            <span class="admin-status-badge {{ $submission->statut === 'Validé' ? 'is-approved' : (in_array($submission->statut, ['Refusé', 'Rejeté'], true) ? 'is-rejected' : 'is-pending') }}">
+                                                {{ $submission->statut ?: 'En attente' }}
+                                            </span>
+                                        </td>
+                                        <td data-label="Actions"><a class="text-link" href="{{ route('admin.submission.show', $submission) }}">Voir le dossier</a></td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td class="admin-dashboard-empty" colspan="6">Aucune candidature ne correspond à ces filtres.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                    @if ($dashboardSubmissions->hasPages())
+                        <div class="admin-dashboard-pagination">{{ $dashboardSubmissions->links() }}</div>
+                    @endif
+                </section>
+            @else
+                <div class="admin-stat-grid">
+                    @foreach ($data as $label => $value)
+                        <article class="admin-stat-card">
+                            <span>{{ $label }}</span>
+                            <strong>{{ $value }}</strong>
+                        </article>
+                    @endforeach
+                </div>
+
+                <div class="panel">
+                    <h2>Accès rapides</h2>
+                    <div class="admin-quick-links">
+                        <a class="button button-primary" href="{{ route('admin.page', 'soumissions-completes') }}">Candidatures</a>
+                        <a class="button button-primary" href="{{ route('admin.page', 'participants') }}">Participants</a>
+                        <a class="button button-primary" href="{{ route('admin.page', 'programme') }}">Programmes</a>
+                        <a class="button button-primary" href="{{ route('admin.categories.index') }}">Catégories</a>
+                        <a class="button button-primary" href="{{ route('jury.dashboard') }}">Jury</a>
+                    </div>
+                </div>
+            @endif
         @else
             @if ($resource === 'users')
             <div class="panel">

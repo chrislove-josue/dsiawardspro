@@ -64,11 +64,41 @@ class AdminJuryController extends Controller
         'page' => ['Espace jury', 'jury-dashboard'],
     ];
 
-    public function adminDashboard(): View
+    public function adminDashboard(Request $request): View
     {
         $this->authorizeAdmin();
 
-        return $this->renderPage('Administration', 'dashboard', $this->dashboardStats());
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:150'],
+            'category' => ['nullable', 'string', 'max:255'],
+        ]);
+        $search = trim($validated['search'] ?? '');
+        $category = trim($validated['category'] ?? '');
+
+        $submissions = Soumission::query()
+            ->when($category !== '', fn (Builder $query) => $query->where('categorie', $category))
+            ->when($search !== '', fn (Builder $query) => $query->where(function (Builder $query) use ($search) {
+                $query->where('nomPrenom', 'like', '%' . $search . '%')
+                    ->orWhere('email', 'like', '%' . $search . '%');
+            }))
+            ->latest('id')
+            ->paginate(15)
+            ->withQueryString();
+
+        return $this->renderPage('Administration', 'dashboard', $this->dashboardStats(), [
+            'submissionCount' => Soumission::count(),
+            'validatedCount' => Soumission::where('statut', 'Validé')->count(),
+            'rejectedCount' => Soumission::whereIn('statut', ['Refusé', 'Rejeté'])->count(),
+            'submissionCategories' => Soumission::query()
+                ->whereNotNull('categorie')
+                ->where('categorie', '!=', '')
+                ->distinct()
+                ->orderBy('categorie')
+                ->pluck('categorie'),
+            'dashboardSubmissions' => $submissions,
+            'selectedCategory' => $category,
+            'submissionSearch' => $search,
+        ]);
     }
 
     public function adminPage(Request $request, string $page): View|RedirectResponse
@@ -366,9 +396,9 @@ class AdminJuryController extends Controller
         return back()->with('status', 'Décision enregistrée et participant notifié.');
     }
 
-    private function renderPage(string $title, string $resource, array $data): View
+    private function renderPage(string $title, string $resource, array $data, array $viewData = []): View
     {
-        return view('admin.resources.index', [
+        return view('admin.resources.index', array_merge([
             'title' => $title,
             'resource' => $resource,
             'data' => $data,
@@ -379,7 +409,7 @@ class AdminJuryController extends Controller
                 ? Soumission::where('statut', 'Validé')->orderBy('nomPrenom')->get(['id', 'nomPrenom', 'titreProjet'])
                 : collect(),
             'voteSettings' => $resource === 'vote-settings' ? ParametreVote::first() : null,
-        ]);
+        ], $viewData));
     }
 
     private function programmeRules(): array
