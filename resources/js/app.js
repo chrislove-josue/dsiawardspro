@@ -165,6 +165,9 @@ document.querySelectorAll('[data-flip-card]').forEach((card) => {
 const footerHighlight = document.querySelector('[data-footer-highlight]');
 
 if (footerHighlight) {
+    const statsSlide = footerHighlight.querySelector('[data-footer-slide="stats"]');
+    const editionSlide = footerHighlight.querySelector('[data-footer-slide="edition"]');
+
     const countUp = () => {
         footerHighlight.querySelectorAll('[data-count-up]').forEach((counter) => {
             const target = Number(counter.dataset.countUp);
@@ -192,23 +195,19 @@ if (footerHighlight) {
     const showStatistics = () => {
         footerHighlight.classList.add('show-stats');
         footerHighlight.setAttribute('aria-label', 'Chiffres des DSI Awards');
-        footerHighlight.querySelector('.footer-highlight-stats').setAttribute('aria-hidden', 'false');
-        footerHighlight.querySelectorAll('[data-footer-slide-to]').forEach((control) => {
-            control.setAttribute('aria-pressed', String(control.dataset.footerSlideTo === 'stats'));
-        });
+        statsSlide.setAttribute('aria-hidden', 'false');
+        editionSlide.setAttribute('aria-hidden', 'true');
         countUp();
     };
 
     const showEdition = () => {
         footerHighlight.classList.remove('show-stats');
         footerHighlight.setAttribute('aria-label', 'À propos des DSI Awards');
-        footerHighlight.querySelector('.footer-highlight-stats').setAttribute('aria-hidden', 'true');
-        footerHighlight.querySelectorAll('[data-footer-slide-to]').forEach((control) => {
-            control.setAttribute('aria-pressed', String(control.dataset.footerSlideTo === 'edition'));
-        });
+        statsSlide.setAttribute('aria-hidden', 'true');
+        editionSlide.setAttribute('aria-hidden', 'false');
     };
 
-    let showingStatistics = false;
+    let showingStatistics = true;
     let slideTimer;
     const scheduleNextSlide = (delay) => {
         window.clearTimeout(slideTimer);
@@ -220,14 +219,6 @@ if (footerHighlight) {
         }, delay);
     };
 
-    footerHighlight.querySelectorAll('[data-footer-slide-to]').forEach((control) => {
-        control.addEventListener('click', () => {
-            showingStatistics = control.dataset.footerSlideTo === 'stats';
-            showingStatistics ? showStatistics() : showEdition();
-            scheduleNextSlide(8000);
-        });
-    });
-
-    showEdition();
-    scheduleNextSlide(6000);
+    showStatistics();
+    scheduleNextSlide(8000);
 }

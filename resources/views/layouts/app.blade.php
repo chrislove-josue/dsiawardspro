@@ -58,30 +58,39 @@
         @yield('content')
     </main>
 
-    <section class="footer-highlight" aria-label="À propos des DSI Awards" data-footer-highlight>
-        <div class="footer-highlight-inner">
-            <div class="footer-featured-edition">
-                <span class="footer-kicker">La sixième édition</span>
-                <h2>DSI AWARDS <span>2026</span></h2>
+    <section class="footer-highlight show-stats" aria-label="Chiffres clés des DSI Awards" data-footer-highlight>
+        <div class="footer-highlight-slide footer-highlight-stats" aria-label="Chiffres clés" data-footer-slide="stats" aria-hidden="false">
+            <div>
+                <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Zm10.5 0a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM15 21c-5.1 0-11 2.6-11 6v5h22v-5c0-3.4-5.9-6-11-6Zm10.5.2c-.8 0-1.7.1-2.5.3 2.5 1.4 4 3.2 4 5.5v5h9v-4.5c0-3.6-5.6-6.3-10.5-6.3ZM29 18a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg>
+                <strong><span aria-hidden="true">+</span><span data-count-up="500">500</span></strong>
+                <span>Participants</span>
             </div>
-            <div class="footer-highlight-stats" aria-label="Chiffres de l’événement" aria-hidden="true">
-                <div><strong><span aria-hidden="true">+</span><span data-count-up="500">0</span></strong><span>Participants</span></div>
-                <div><strong><span aria-hidden="true">+</span><span data-count-up="25">0</span></strong><span>Partenaires</span></div>
-                <div><strong><span aria-hidden="true">+</span><span data-count-up="300">0</span></strong><span>Invités</span></div>
+            <div>
+                <svg viewBox="0 0 40 40" aria-hidden="true"><path d="m14.2 11.7 4.1-3.2a3 3 0 0 1 3.7.1l3.1 2.5 2.3-1.7a3 3 0 0 1 3.8.2l5 4.4a3 3 0 0 1-.1 4.6l-9.3 7.1a4 4 0 0 1-4.8-.1L18 23.3a3 3 0 0 1 3.7-4.7l2.5 1.9 3.1-2.4-7.2-5.7-3.4 2.7a4 4 0 0 1-5.6-.7 3.4 3.4 0 0 1 .7-2.7ZM3.1 15.3l5-4.5a3 3 0 0 1 3.8-.1l3 2.4 3.2-2.5a3 3 0 0 1 3.7-.1l4.1 3.2a3.4 3.4 0 0 1 .7 2.7 4 4 0 0 1-5.6.7l-3.4-2.7-7.2 5.7 3.1 2.4 2.5-1.9a3 3 0 0 1 3.7 4.7l-4 3.3a4 4 0 0 1-4.8.1L2.6 19.9a3 3 0 0 1 .5-4.6Z"/></svg>
+                <strong><span aria-hidden="true">+</span><span data-count-up="25">25</span></strong>
+                <span>Partenaires</span>
+            </div>
+            <div>
+                <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 5h30a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Zm8 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 12c-4.2 0-7 2.1-7 4.2V29h14v-2.8c0-2.1-2.8-4.2-7-4.2Zm10-10h11v2H23v-2Zm0 6h11v2H23v-2Zm0 6h11v2H23v-2Z"/></svg>
+                <strong><span aria-hidden="true">+</span><span data-count-up="300">300</span></strong>
+                <span>Invités</span>
+            </div>
+        </div>
+        <div class="footer-highlight-slide footer-highlight-inner" data-footer-slide="edition" aria-hidden="true">
+            <div class="footer-featured-edition">
+                <h2>DSI AWARDS</h2>
+                <p>6ème Édition · 2026</p>
             </div>
             <div class="footer-categories">
-                <span>DSI Innovant</span>
-                <span>e-Santé</span>
-                <span>e-Éducation</span>
-                <span>Smart Cities</span>
-                <span>Data &amp; IA</span>
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 4l4-.2.8 3.8L22 11l-2.2 3.4-.8 3.8-4-.2L12 20l-3-2-4 .2-.8-3.8L2 11l2.2-3.4L5 3.8 9 4l3-2Zm-1.2 12.8 6-6-1.4-1.4-4.6 4.6-2.2-2.2-1.4 1.4 3.6 3.6Z"/></svg>DSI Innovant</span>
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 4l4-.2.8 3.8L22 11l-2.2 3.4-.8 3.8-4-.2L12 20l-3-2-4 .2-.8-3.8L2 11l2.2-3.4L5 3.8 9 4l3-2Zm-1.2 12.8 6-6-1.4-1.4-4.6 4.6-2.2-2.2-1.4 1.4 3.6 3.6Z"/></svg>e-Santé</span>
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 4l4-.2.8 3.8L22 11l-2.2 3.4-.8 3.8-4-.2L12 20l-3-2-4 .2-.8-3.8L2 11l2.2-3.4L5 3.8 9 4l3-2Zm-1.2 12.8 6-6-1.4-1.4-4.6 4.6-2.2-2.2-1.4 1.4 3.6 3.6Z"/></svg>e-Éducation</span>
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 4l4-.2.8 3.8L22 11l-2.2 3.4-.8 3.8-4-.2L12 20l-3-2-4 .2-.8-3.8L2 11l2.2-3.4L5 3.8 9 4l3-2Zm-1.2 12.8 6-6-1.4-1.4-4.6 4.6-2.2-2.2-1.4 1.4 3.6 3.6Z"/></svg>Smart Cities</span>
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 4l4-.2.8 3.8L22 11l-2.2 3.4-.8 3.8-4-.2L12 20l-3-2-4 .2-.8-3.8L2 11l2.2-3.4L5 3.8 9 4l3-2Zm-1.2 12.8 6-6-1.4-1.4-4.6 4.6-2.2-2.2-1.4 1.4 3.6 3.6Z"/></svg>Data &amp; IA</span>
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 4l4-.2.8 3.8L22 11l-2.2 3.4-.8 3.8-4-.2L12 20l-3-2-4 .2-.8-3.8L2 11l2.2-3.4L5 3.8 9 4l3-2Zm-1.2 12.8 6-6-1.4-1.4-4.6 4.6-2.2-2.2-1.4 1.4 3.6 3.6Z"/></svg>+ 6 catégories</span>
             </div>
-            <p class="footer-date">30 juillet 2026 <span>·</span> Cotonou</p>
+            <p class="footer-date">30 juillet 2026 ·<br>Cotonou</p>
         </div>
-        <nav class="footer-highlight-controls" aria-label="Informations des DSI Awards">
-            <button type="button" data-footer-slide-to="edition" aria-pressed="true">Édition</button>
-            <button type="button" data-footer-slide-to="stats" aria-pressed="false">Chiffres clés</button>
-        </nav>
     </section>
 
     <footer class="site-footer">
