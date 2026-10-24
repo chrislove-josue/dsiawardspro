@@ -150,6 +150,7 @@ class PublicSiteController extends Controller
 
         if ($slug === 'partenaire') {
             $data['sponsorLogos'] = collect(glob(public_path('images/sponsors/*')) ?: [])
+                ->filter(fn (string $path) => is_file($path))
                 ->map(fn (string $path) => basename($path));
         }
 
@@ -264,7 +265,15 @@ class PublicSiteController extends Controller
         unset($validated['photo']);
         $validated['statut'] = 'propose';
 
-        Keynote::create($validated);
+        try {
+            Keynote::create($validated);
+        } catch (\Throwable $exception) {
+            if (isset($validated['photo_path'])) {
+                Storage::disk('public')->delete($validated['photo_path']);
+            }
+
+            throw $exception;
+        }
 
         return back()->with('status', 'Votre proposition de keynote a bien été envoyée.');
     }
