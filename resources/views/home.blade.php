@@ -3,18 +3,31 @@
 @section('title', 'DSI Awards 2026 · Célébrer l’innovation numérique')
 
 @section('content')
-    <section class="home-hero">
-        <img class="home-hero-image" src="{{ asset('dsi-awards5.PNG') }}" alt="DSI Awards 2026">
+    <section class="home-hero" data-hero-carousel aria-label="DSI Awards 2026">
+        <div class="home-hero-slides" aria-hidden="true">
+            @foreach (['images/dsi.jpg', 'images/dsi-awards.png', 'images/dsi2.jpg', 'images/gala.jpg'] as $index => $image)
+                <img class="home-hero-image{{ $index === 0 ? ' is-active' : '' }}" src="{{ asset($image) }}" alt="" @if ($index > 0) loading="lazy" @endif>
+            @endforeach
+        </div>
         <div class="home-hero-overlay">
-            <span class="eyebrow">La sixième édition · Bénin</span>
-            <h1>L’innovation mérite d’être célébrée.</h1>
-            <p>Découvrez l’énergie, les visages et les ambitions qui font vivre la sixième édition des DSI Awards.</p>
+            <div class="home-hero-mark">
+                <img src="{{ asset('images/Profil.png') }}" alt="DSI Awards Bénin">
+            </div>
+            <span class="eyebrow">6ème Édition · Save the Date</span>
+            <h1><span>DSI Awards</span> <span class="home-hero-year">2026</span></h1>
+            <p>6ème édition — Soumettez votre candidature et célébrons l’excellence et l’innovation numérique au Bénin.</p>
             <div class="hero-actions">
-                <a class="button button-gold" href="{{ route('public.categories') }}">Découvrir les catégories</a>
-                <a class="button button-outline home-hero-outline" href="{{ route('public.candidature') }}">Soumettre une candidature</a>
+                <a class="button button-gold" href="{{ route('public.appel.experts') }}">Appel à Experts <span aria-hidden="true">→</span></a>
+                <a class="button button-outline home-hero-outline" href="{{ route('public.categories') }}">Découvrir les catégories <span aria-hidden="true">→</span></a>
             </div>
             <span class="home-hero-date">30 juillet 2026 · Cotonou</span>
         </div>
+        <div class="home-hero-indicators" role="group" aria-label="Choisir une image du bandeau">
+            @foreach (['Cérémonie', 'DSI Awards', 'Édition', 'Gala'] as $index => $label)
+                <button type="button" data-slide-to="{{ $index }}" aria-label="Afficher l’image {{ $label }}" aria-pressed="{{ $index === 0 ? 'true' : 'false' }}" class="{{ $index === 0 ? 'is-active' : '' }}"></button>
+            @endforeach
+        </div>
+        <span class="home-hero-scroll" aria-hidden="true">Défiler <span>↓</span></span>
     </section>
 
     <div class="home-content">
@@ -29,16 +42,16 @@
             <img src="{{ asset('dsi-awards5.PNG') }}" alt="DSI Awards 2026">
         </section>
 
-        <section class="home-video-section">
+        <section class="home-video-section" data-reveal>
             <div class="home-video-copy">
                 <span class="eyebrow">DSI Awards 2026</span>
                 <h2>L’innovation mérite d’être célébrée.</h2>
                 <p>Découvrez l’énergie, les visages et les ambitions qui font vivre la sixième édition des DSI Awards.</p>
             </div>
-            <video controls playsinline preload="metadata" poster="{{ asset('dsi-awards5.PNG') }}">
-                <source src="{{ asset('videos/dsi-awards-2026.mp4') }}" type="video/mp4">
-                Votre navigateur ne prend pas en charge la lecture vidéo.
-            </video>
+            <button class="home-video-trigger" type="button" data-video-open aria-label="Lire la vidéo des DSI Awards 2026">
+                <img src="{{ asset('dsi-awards5.PNG') }}" alt="Découvrez la vidéo des DSI Awards 2026" loading="lazy">
+                <span class="home-video-play" aria-hidden="true">▶</span>
+            </button>
         </section>
 
         <section class="home-section">
@@ -131,9 +144,17 @@
                     ['Consola Monsoi Nevinas HODONOU', 'LEADERSHIP FÉMININ ET INCLUSION NUMÉRIQUE', 'Be Proud And Shine', 'laureat9.jpg', 'description9.jpg'],
                     ['Wilfried GANDAHO', 'COUP DE CŒUR DU PUBLIC', 'Dispositif intégré pour une Administration Publique de proximité 2.0', 'laureat10.jpg', 'description10.jpg'],
                 ] as [$name, $category, $project, $portrait, $projectImage])
-                    <article class="home-laureate-card">
-                        <img src="{{ asset('images/' . $portrait) }}" alt="{{ $name }}" loading="lazy">
-                        <div><span>{{ $category }}</span><h3>{{ $name }}</h3><p>{{ $project }}</p></div>
+                    <article class="home-laureate-card" data-flip-card tabindex="0" role="button" aria-pressed="false" aria-label="Découvrir le projet {{ $project }} de {{ $name }}">
+                        <div class="home-laureate-card-inner">
+                            <div class="home-laureate-face home-laureate-front">
+                                <img src="{{ asset('images/' . $portrait) }}" alt="{{ $name }}" loading="lazy">
+                                <div><span>{{ $category }}</span><h3>{{ $name }}</h3><p>Survolez pour découvrir le projet</p></div>
+                            </div>
+                            <div class="home-laureate-face home-laureate-back">
+                                <img src="{{ asset('images/' . $projectImage) }}" alt="Projet {{ $project }}" loading="lazy">
+                                <div><span>{{ $category }}</span><h3>{{ $project }}</h3><p>{{ $name }}</p></div>
+                            </div>
+                        </div>
                     </article>
                 @endforeach
             </div>
@@ -211,4 +232,12 @@
             <p class="home-faq-contact">Vous ne trouvez pas votre réponse ? <a href="{{ route('public.contact') }}">Contactez notre équipe support</a></p>
         </section>
     </div>
+
+    <dialog class="home-video-dialog" data-video-dialog aria-label="Vidéo des DSI Awards 2026">
+        <form method="dialog"><button class="home-video-close" aria-label="Fermer la vidéo">×</button></form>
+        <video controls playsinline preload="none" data-video-player>
+            <source src="{{ asset('videos/dsi-awards-2026.mp4') }}" type="video/mp4">
+            Votre navigateur ne prend pas en charge la lecture vidéo.
+        </video>
+    </dialog>
 @endsection

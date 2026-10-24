@@ -6,10 +6,10 @@
     <meta name="google" content="notranslate">
     <title>@yield('title', 'DSI Awards 2026')</title>
     <meta name="theme-color" content="#07534f">
-    @vite(['resources/css/app.css'])
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-    <header class="site-header">
+    <header class="site-header" data-site-header>
         <div class="header-inner">
             <a class="brand" href="{{ route('home') }}" aria-label="DSI Awards Bénin, accueil">
                 <img src="{{ asset('dsi-awards-logo3.PNG') }}" alt="DSI Awards Bénin">
@@ -25,6 +25,7 @@
                     <a href="{{ route('public.programme') }}">Programme</a>
                     <a href="{{ route('public.partenaire') }}">Partenaire</a>
                     <a href="{{ route('public.contact') }}">Contact</a>
+                    <a class="mobile-public-link" href="{{ route('public.candidature') }}">Candidature</a>
 
                     <div class="nav-actions">
                         <a class="nav-expert" href="{{ route('public.appel.experts') }}">Appel à experts</a>
@@ -57,11 +58,16 @@
         @yield('content')
     </main>
 
-    <section class="footer-highlight" aria-label="À propos des DSI Awards">
+    <section class="footer-highlight" aria-label="À propos des DSI Awards" data-footer-highlight>
         <div class="footer-highlight-inner">
-            <div>
+            <div class="footer-featured-edition">
                 <span class="footer-kicker">La sixième édition</span>
                 <h2>DSI AWARDS <span>2026</span></h2>
+            </div>
+            <div class="footer-highlight-stats" aria-label="Chiffres de l’événement" aria-hidden="true">
+                <div><strong><span aria-hidden="true">+</span><span data-count-up="500">0</span></strong><span>Participants</span></div>
+                <div><strong><span aria-hidden="true">+</span><span data-count-up="25">0</span></strong><span>Partenaires</span></div>
+                <div><strong><span aria-hidden="true">+</span><span data-count-up="300">0</span></strong><span>Invités</span></div>
             </div>
             <div class="footer-categories">
                 <span>DSI Innovant</span>
