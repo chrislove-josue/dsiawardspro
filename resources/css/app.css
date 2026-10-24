@@ -1071,3 +1071,193 @@ td { padding: 12px 10px; }
     .admin-dashboard-filters select,
     .admin-dashboard-filters input { flex-basis: 100%; }
 }
+
+.admin-submission-app .admin-sidebar {
+    background: #087c73;
+    border-right-color: #087c73;
+    color: #fff;
+}
+.admin-submission-app .admin-sidebar-title { color: #fff; }
+.admin-submission-app .admin-sidebar nav a { color: #e8fffa; }
+.admin-submission-app .admin-sidebar nav a:hover,
+.admin-submission-app .admin-sidebar nav a[aria-current="page"] { background: #ed8b00; color: #fff; }
+.admin-submission-app .admin-sidebar nav a[aria-current="page"] .admin-nav-indicator { background: #fff; box-shadow: 0 0 0 4px #ffffff30; }
+.admin-submission-app .admin-sidebar-public { border-top-color: #ffffff40; color: #fff; }
+
+.admin-submission-detail { display: grid; gap: 20px; max-width: 1240px; }
+.submission-detail-hero {
+    align-items: center;
+    background: linear-gradient(110deg, #087c73, #079b9e);
+    border-radius: 14px;
+    box-shadow: 0 12px 28px #087c7326;
+    color: #fff;
+    display: flex;
+    gap: 18px;
+    justify-content: space-between;
+    min-height: 132px;
+    padding: 24px clamp(22px, 4vw, 34px);
+}
+.submission-detail-hero .eyebrow { color: #cff8ef; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.submission-detail-hero h1 { color: #fff; font-size: clamp(24px, 3vw, 34px); margin: 8px 0 0; }
+.submission-status-pill { background: #064e49; border: 1px solid #ffffff35; border-radius: 999px; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .04em; padding: 9px 14px; white-space: nowrap; }
+.submission-analysis-card,
+.submission-prescreening-card,
+.submission-candidate-card,
+.submission-project-card,
+.submission-text-card,
+.submission-decision-card,
+.submission-evaluation-card {
+    background: var(--admin-surface, #fff);
+    border: 1px solid #dce9e5;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px #1746400a;
+}
+.submission-analysis-card { background: #fffdf5; border-color: #eee4bb; padding: clamp(20px, 3vw, 30px); }
+.submission-analysis-heading,
+.submission-section-heading,
+.submission-decision-card { align-items: center; display: flex; gap: 16px; justify-content: space-between; }
+.submission-section-kicker { color: #087c73; display: block; font-size: 11px; font-weight: 800; letter-spacing: .08em; margin-bottom: 6px; text-transform: uppercase; }
+.submission-analysis-card h2,
+.submission-prescreening-card h2,
+.submission-decision-card h2,
+.submission-project-section > h2,
+.submission-evaluations > h2 { color: #166e67; font-size: clamp(19px, 2.4vw, 25px); margin: 0; }
+.submission-analysis-help { color: #64746e; font-size: 13px; line-height: 1.65; margin: 14px 0 0; max-width: 900px; }
+.submission-analysis-empty { color: #6c756e; font-size: 13px; margin: 24px 0 4px; text-align: center; }
+.submission-analysis-results { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); margin-top: 20px; }
+.submission-score { background: #fff; border: 1px solid #e9e2c8; border-radius: 10px; display: grid; gap: 6px; padding: 13px 15px; }
+.submission-score span { color: #68756e; font-size: 11px; font-weight: 700; }
+.submission-score strong { color: #087c73; font-size: 22px; }
+.submission-analysis-status { color: #405b55; font-size: 13px; margin: 16px 0 0; }
+.submission-analysis-list { margin-top: 16px; }
+.submission-analysis-list h3 { color: #315b55; font-size: 14px; margin: 0 0 6px; }
+.submission-analysis-list ul { color: #526b67; line-height: 1.6; margin: 0; padding-left: 20px; }
+.submission-analysis-more { border-top: 1px solid #e9e2c8; color: #315b55; margin-top: 17px; padding-top: 12px; }
+.submission-analysis-more summary { cursor: pointer; font-size: 13px; font-weight: 700; }
+.submission-analysis-more dl { display: grid; gap: 8px 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 12px 0 0; }
+.submission-analysis-more dl div { display: flex; gap: 8px; justify-content: space-between; }
+.submission-analysis-more dt { color: #687d78; text-transform: capitalize; }
+.submission-analysis-more dd { font-weight: 700; margin: 0; }
+.submission-prescreening-card { padding: clamp(20px, 3vw, 30px); }
+.submission-section-heading { align-items: flex-start; margin-bottom: 24px; }
+.submission-criteria-grid { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.submission-criterion { border: 1px solid #e0eae7; border-radius: 14px; display: grid; gap: 10px; margin: 0; min-width: 0; padding: 16px; }
+.submission-criterion label,
+.submission-review-summary label,
+.submission-status-form label { color: #3e514d; font-size: 13px; font-weight: 700; }
+.submission-criterion select,
+.submission-criterion textarea,
+.submission-review-summary select,
+.submission-review-summary textarea,
+.submission-status-form select {
+    background: #fff;
+    border: 1px solid #d7e4e0;
+    border-radius: 9px;
+    color: #263d39;
+    font: inherit;
+    min-height: 44px;
+    padding: 10px 12px;
+    width: 100%;
+}
+.submission-criterion textarea,
+.submission-review-summary textarea { min-height: 74px; resize: vertical; }
+.submission-review-summary { display: grid; gap: 9px; margin-top: 18px; max-width: 760px; }
+.submission-review-summary label:not(:first-child) { margin-top: 7px; }
+.submission-form-actions { display: flex; justify-content: flex-end; margin-top: 18px; }
+.submission-candidate-card { display: grid; gap: 18px 24px; grid-template-columns: 92px minmax(0, 1fr); padding: clamp(20px, 3vw, 30px); }
+.submission-candidate-photo,
+.submission-candidate-avatar { align-self: center; border-radius: 14px; height: 92px; object-fit: cover; width: 92px; }
+.submission-candidate-avatar { align-items: center; background: #e1f3ef; color: #087c73; display: flex; font-size: 34px; font-weight: 800; justify-content: center; }
+.submission-candidate-summary h2 { color: #214a45; font-size: 23px; margin: 0 0 10px; }
+.submission-candidate-summary p { color: #526b67; font-size: 13px; margin: 5px 0; }
+.submission-personal-details { border-top: 1px solid #edf2f0; grid-column: 1 / -1; padding-top: 18px; }
+.submission-personal-details h3,
+.submission-project-card h3,
+.submission-text-card h3 { color: #315b55; font-size: 16px; margin: 0 0 14px; }
+.submission-facts-grid { display: grid; gap: 12px 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.submission-facts-grid > div { border-bottom: 1px solid #edf2f0; min-width: 0; padding: 9px 0; }
+.submission-facts-grid dt { color: #73847f; font-size: 11px; font-weight: 700; overflow-wrap: anywhere; }
+.submission-facts-grid dd { color: #254540; font-size: 13px; line-height: 1.55; margin: 5px 0 0; overflow-wrap: anywhere; white-space: pre-line; }
+.submission-project-section { display: grid; gap: 16px; }
+.submission-project-section > h2,
+.submission-evaluations > h2 { margin-bottom: 2px; }
+.submission-project-grid { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.submission-project-card,
+.submission-text-card { min-width: 0; padding: 20px; }
+.submission-project-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.submission-files { margin-top: 15px; }
+.submission-files h4 { color: #315b55; font-size: 13px; margin: 0 0 9px; }
+.submission-file { align-items: center; border-top: 1px solid #edf2f0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; padding: 10px 0; }
+.submission-file > span { color: #526b67; font-size: 12px; overflow-wrap: anywhere; }
+.submission-file > div,
+.submission-project-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.submission-file a,
+.submission-project-links a { background: #e8f4f1; border-radius: 7px; color: #087c73; font-size: 11px; font-weight: 700; padding: 7px 10px; }
+.submission-project-links { margin-top: 12px; }
+.submission-text-card p { color: #526b67; font-size: 13px; line-height: 1.75; margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.submission-muted { color: #71837f; font-size: 12px; }
+.submission-decision-card { flex-wrap: wrap; padding: 20px 24px; }
+.submission-decision-card h2 { color: #214a45; font-size: 18px; margin: 0; }
+.submission-status-form { align-items: end; display: flex; flex-wrap: wrap; gap: 10px; }
+.submission-status-form label { display: grid; gap: 6px; }
+.submission-status-form select { min-width: 180px; }
+.submission-evaluations { display: grid; gap: 12px; }
+.submission-evaluation-card { padding: 18px 20px; }
+.submission-evaluation-card h3 { color: #315b55; font-size: 15px; margin: 0 0 8px; }
+.submission-evaluation-card p { color: #526b67; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.submission-back-link { justify-self: start; }
+
+.admin-theme-dark .admin-submission-detail .submission-analysis-card { background: #28291e; border-color: #514b2c; }
+.admin-theme-dark .admin-submission-detail .submission-analysis-help,
+.admin-theme-dark .admin-submission-detail .submission-analysis-empty,
+.admin-theme-dark .admin-submission-detail .submission-analysis-status,
+.admin-theme-dark .admin-submission-detail .submission-analysis-list ul,
+.admin-theme-dark .admin-submission-detail .submission-candidate-summary p,
+.admin-theme-dark .admin-submission-detail .submission-text-card p,
+.admin-theme-dark .admin-submission-detail .submission-evaluation-card p { color: #c0cfca; }
+.admin-theme-dark .admin-submission-detail .submission-analysis-card h2,
+.admin-theme-dark .admin-submission-detail .submission-prescreening-card h2,
+.admin-theme-dark .admin-submission-detail .submission-decision-card h2,
+.admin-theme-dark .admin-submission-detail .submission-project-section > h2,
+.admin-theme-dark .admin-submission-detail .submission-evaluations > h2,
+.admin-theme-dark .admin-submission-detail .submission-candidate-summary h2 { color: #9be5d8; }
+.admin-theme-dark .admin-submission-detail .submission-score,
+.admin-theme-dark .admin-submission-detail .submission-criterion,
+.admin-theme-dark .admin-submission-detail .submission-candidate-card,
+.admin-theme-dark .admin-submission-detail .submission-project-card,
+.admin-theme-dark .admin-submission-detail .submission-text-card,
+.admin-theme-dark .admin-submission-detail .submission-decision-card,
+.admin-theme-dark .admin-submission-detail .submission-evaluation-card { background: var(--admin-surface); border-color: var(--admin-border); }
+.admin-theme-dark .admin-submission-detail .submission-criterion label,
+.admin-theme-dark .admin-submission-detail .submission-review-summary label,
+.admin-theme-dark .admin-submission-detail .submission-status-form label,
+.admin-theme-dark .admin-submission-detail .submission-project-card h3,
+.admin-theme-dark .admin-submission-detail .submission-text-card h3,
+.admin-theme-dark .admin-submission-detail .submission-personal-details h3 { color: #d4e3df; }
+.admin-theme-dark .admin-submission-detail .submission-facts-grid dd,
+.admin-theme-dark .admin-submission-detail .submission-analysis-list h3,
+.admin-theme-dark .admin-submission-detail .submission-evaluation-card h3 { color: #d4e3df; }
+.admin-theme-dark .admin-submission-detail .submission-criterion select,
+.admin-theme-dark .admin-submission-detail .submission-criterion textarea,
+.admin-theme-dark .admin-submission-detail .submission-review-summary select,
+.admin-theme-dark .admin-submission-detail .submission-review-summary textarea,
+.admin-theme-dark .admin-submission-detail .submission-status-form select { background: #11201e; border-color: #35504b; color: #e1efec; }
+
+@media (max-width: 760px) {
+    .admin-submission-detail { gap: 15px; }
+    .submission-detail-hero { align-items: flex-start; flex-direction: column; min-height: 0; }
+    .submission-analysis-heading { align-items: flex-start; flex-direction: column; }
+    .submission-criteria-grid,
+    .submission-project-grid,
+    .submission-facts-grid,
+    .submission-analysis-more dl { grid-template-columns: 1fr; }
+    .submission-candidate-card { grid-template-columns: 72px minmax(0, 1fr); }
+    .submission-candidate-photo,
+    .submission-candidate-avatar { height: 72px; width: 72px; }
+    .submission-project-card:last-child:nth-child(odd) { grid-column: auto; }
+    .submission-decision-card { align-items: flex-start; flex-direction: column; }
+    .submission-status-form { align-items: stretch; width: 100%; }
+    .submission-status-form label,
+    .submission-status-form select { width: 100%; }
+    .submission-status-form button { width: 100%; }
+}
