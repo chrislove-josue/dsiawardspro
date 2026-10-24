@@ -100,7 +100,7 @@
             </div>
         </section>
 
-        <section class="home-application-section" data-reveal>
+        <section class="home-application-section">
             <div class="home-application-content">
                 <span class="home-application-badge">Candidature</span>
                 <h2>Soumettez votre candidature</h2>
