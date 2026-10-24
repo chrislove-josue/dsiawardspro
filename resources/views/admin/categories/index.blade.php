@@ -16,33 +16,27 @@
             <div class="flash flash-error" role="alert">{{ $errors->first() }}</div>
         @endif
 
-        <div class="panel">
-            <h2>Nouvelle catégorie</h2>
-            <form method="POST" action="{{ route('admin.categories.store') }}" class="category-form">
-                @csrf
-                <div>
-                    <label for="new-nom">Nom</label>
-                    <input id="new-nom" name="nom" value="{{ old('nom') }}" required>
-                </div>
-                <div>
-                    <label for="new-prix">Prix des votes</label>
-                    <input id="new-prix" name="prix" type="number" min="0" step="1" value="{{ old('prix', 0) }}">
-                </div>
-                <div>
-                    <label for="new-statut">Statut</label>
-                    <select id="new-statut" name="statut" required>
-                        <option value="Actif">Actif</option>
-                        <option value="Inactif">Inactif</option>
-                    </select>
-                </div>
-                <button class="button button-primary" type="submit">Ajouter</button>
-            </form>
-        </div>
-
         <div class="panel table-panel">
             <div class="table-heading">
                 <h2>Catégories existantes</h2>
-                <span class="muted">{{ $categories->total() }} catégorie(s)</span>
+                <div class="admin-heading-actions">
+                    <span class="muted">{{ $categories->total() }} catégorie(s)</span>
+                    <details class="admin-add-menu">
+                        <summary class="button button-primary button-small">Nouveau</summary>
+                        <form method="POST" action="{{ route('admin.categories.store') }}" class="admin-create-form admin-create-popover">
+                            @csrf
+                            <label>Nom<input name="nom" value="{{ old('nom') }}" required></label>
+                            <label>Prix des votes<input name="prix" type="number" min="0" step="1" value="{{ old('prix', 0) }}"></label>
+                            <label>Statut
+                                <select name="statut" required>
+                                    <option value="Actif">Actif</option>
+                                    <option value="Inactif">Inactif</option>
+                                </select>
+                            </label>
+                            <button class="button button-primary" type="submit">Enregistrer</button>
+                        </form>
+                    </details>
+                </div>
             </div>
             <form method="GET" action="{{ route('admin.categories.index') }}" class="admin-list-search">
                 <label class="sr-only" for="category-search">Rechercher par nom de catégorie</label>
@@ -53,34 +47,34 @@
                 @endif
             </form>
             <div class="table-scroll">
-                <div hidden>
-                    @foreach ($categories as $categorie)
-                        <form id="update-{{ $categorie->id }}" method="POST"
-                              action="{{ route('admin.categories.update', $categorie) }}">
-                            @csrf
-                            @method('PUT')
-                        </form>
-                    @endforeach
-                </div>
                 <table>
                     <thead>
-                        <tr><th>Nom</th><th>Prix des votes</th><th>Statut</th><th>Actions</th></tr>
+                        <tr><th>Nom</th><th>Statut</th><th>Date</th><th>Actions</th></tr>
                     </thead>
                     <tbody>
                         @forelse ($categories as $categorie)
                             <tr>
-                                <td><input form="update-{{ $categorie->id }}" name="nom" aria-label="Nom"
-                                           value="{{ $categorie->nom }}" required></td>
-                                <td><input form="update-{{ $categorie->id }}" name="prix" aria-label="Prix des votes"
-                                           type="number" min="0" step="1" value="{{ $categorie->prix ?? 0 }}"></td>
+                                <td>{{ $categorie->nom }}</td>
+                                <td><span class="admin-status-badge {{ $categorie->statut === 'Actif' ? 'is-approved' : 'is-rejected' }}">{{ $categorie->statut }}</span></td>
+                                <td>{{ $categorie->created_at?->format('d/m/Y H\hi') ?? '—' }}</td>
                                 <td>
-                                    <select form="update-{{ $categorie->id }}" name="statut" aria-label="Statut">
-                                        <option value="Actif" @selected($categorie->statut === 'Actif')>Actif</option>
-                                        <option value="Inactif" @selected($categorie->statut === 'Inactif')>Inactif</option>
-                                    </select>
+                                    <details class="admin-row-edit">
+                                        <summary class="button button-small button-primary">Modifier</summary>
+                                        <form id="update-{{ $categorie->id }}" method="POST" action="{{ route('admin.categories.update', $categorie) }}" class="admin-row-edit-form">
+                                            @csrf
+                                            @method('PUT')
+                                            <label>Nom<input name="nom" value="{{ $categorie->nom }}" required></label>
+                                            <label>Prix des votes<input name="prix" type="number" min="0" step="1" value="{{ $categorie->prix ?? 0 }}"></label>
+                                            <label>Statut
+                                                <select name="statut" required>
+                                                    <option value="Actif" @selected($categorie->statut === 'Actif')>Actif</option>
+                                                    <option value="Inactif" @selected($categorie->statut === 'Inactif')>Inactif</option>
+                                                </select>
+                                            </label>
+                                            <button class="button button-primary button-small" type="submit">Enregistrer</button>
+                                        </form>
+                                    </details>
                                 </td>
-                                <td><button form="update-{{ $categorie->id }}" class="button button-small button-primary"
-                                            type="submit">Enregistrer</button></td>
                             </tr>
                         @empty
                             <tr><td class="empty-state" colspan="4">Aucune catégorie enregistrée.</td></tr>
