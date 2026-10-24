@@ -41,6 +41,7 @@ class Soumission extends Model
         'lienSiteWeb',
         'lienVideoDemo',
         'nomination_decision',
+        'statut',
     ];
 
     public function nominees()

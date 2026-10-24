@@ -23,6 +23,19 @@
                     @endif
                 @endforeach
             </dl>
+            @if (isset($fields['id'], $fields['statut']))
+                <form method="POST" action="{{ route('admin.submission.status', $fields['id']) }}" class="admin-status-form">
+                    @csrf
+                    @method('PUT')
+                    <label for="submission-status">Statut de la candidature</label>
+                    <select id="submission-status" name="statut">
+                        @foreach (['En attente', 'Validé', 'Refusé'] as $status)
+                            <option value="{{ $status }}" @selected($fields['statut'] === $status)>{{ $status }}</option>
+                        @endforeach
+                    </select>
+                    <button class="button button-primary" type="submit">Mettre à jour</button>
+                </form>
+            @endif
         </div>
 
         @if ($evaluations->isNotEmpty())

@@ -31,6 +31,11 @@ class UnifiedParticipantWebTest extends TestCase
             $table->rememberToken();
             $table->timestamps();
         });
+        Schema::create('roles', function (Blueprint $table) {
+            $table->id();
+            $table->string('libelle');
+            $table->timestamps();
+        });
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
             $table->string('nom');
@@ -173,6 +178,41 @@ class UnifiedParticipantWebTest extends TestCase
             'name' => 'Updated Participant',
             'telephone' => '+22990000000',
         ]);
+    }
+
+    public function test_admin_can_open_migrated_management_pages_and_update_submission_status(): void
+    {
+        $admin = $this->participant('admin@example.com');
+        $admin->update(['role_id' => '1']);
+        $submission = \App\Models\Soumission::create($this->submissionRecord($admin));
+
+        $this->actingAs($admin)
+            ->get(route('admin.page', 'membres'))
+            ->assertOk()
+            ->assertSee('Membres et jurés')
+            ->assertSee('admin@example.com');
+
+        $this->actingAs($admin)
+            ->put(route('admin.submission.status', $submission), ['statut' => 'Validé'])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('soumissions', ['id' => $submission->id, 'statut' => 'Validé']);
+    }
+
+    public function test_jury_page_requires_jury_role(): void
+    {
+        $jury = $this->participant('jury@example.com');
+        $jury->update(['role_id' => '3']);
+
+        $this->actingAs($jury)
+            ->get(route('jury.page', 'parametre'))
+            ->assertOk()
+            ->assertSee('Paramètres du jury');
+
+        $this->actingAs($this->participant('another@example.com'))
+            ->get(route('jury.page', 'parametre'))
+            ->assertForbidden();
     }
 
     private function participant(string $email = 'participant@example.com'): User

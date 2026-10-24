@@ -260,6 +260,9 @@ td { padding: 12px 10px; }
 .admin-detail-grid > div { border-bottom: 1px solid #edf2f0; padding: 10px 0; }
 .admin-detail-grid dt { color: #687d78; font-size: 12px; font-weight: 700; }
 .admin-detail-grid dd { color: #183b37; font-size: 14px; margin: 6px 0 0; overflow-wrap: anywhere; white-space: pre-line; }
+.admin-status-form { align-items: end; border-top: 1px solid #edf2f0; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; padding-top: 18px; }
+.admin-status-form label { color: #37534f; display: grid; font-size: 13px; font-weight: 700; gap: 6px; }
+.admin-status-form select { background: #fbfdfc; border: 1px solid #d7e4e0; border-radius: 8px; min-height: 42px; padding: 8px 12px; }
 
 @media (max-width: 760px) {
     .header-inner { min-height: 70px; padding: 8px 18px; }
