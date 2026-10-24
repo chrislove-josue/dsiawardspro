@@ -16,8 +16,8 @@ use App\Models\categorie;
 use App\Models\Keynote;
 use App\Models\nominee;
 use App\Models\Panel;
-use App\Models\Parrainage;
 use App\Models\ParametreVote;
+use App\Models\Parrainage;
 use App\Models\Programme;
 use App\Models\Soumission;
 use App\Models\SoumissionFileRecoveryRequest;
@@ -27,6 +27,7 @@ use App\Models\User;
 use App\Models\vote;
 use App\Services\DsiAwards\ApplicationAnalyzer;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -34,8 +35,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -137,7 +138,7 @@ class AdminJuryController extends Controller
             'Synthèse' => route('admin.submission.synthesis', $item),
         ]);
 
-        return $this->renderPage('Synthèse — ' . $title, 'submission-synthesis', $rows);
+        return $this->renderPage('Synthèse — '.$title, 'submission-synthesis', $rows);
     }
 
     public function submission(Soumission $soumission, bool $synthesis = false): View
@@ -201,7 +202,7 @@ class AdminJuryController extends Controller
     {
         $this->authorizeAdmin();
 
-        if (!Schema::hasTable('application_analyses')) {
+        if (! Schema::hasTable('application_analyses')) {
             return back()->with('warning', 'L’analyse automatique est indisponible : sa table de résultats n’existe pas.');
         }
 
@@ -225,7 +226,7 @@ class AdminJuryController extends Controller
         ];
 
         foreach ($criteria as $criterion) {
-            $rules["criteria_reviews.$criterion.assessment"] = ['nullable', 'in:' . implode(',', $reviewValues)];
+            $rules["criteria_reviews.$criterion.assessment"] = ['nullable', 'in:'.implode(',', $reviewValues)];
             $rules["criteria_reviews.$criterion.comment"] = ['nullable', 'string', 'max:2000'];
         }
 
@@ -514,7 +515,7 @@ class AdminJuryController extends Controller
             'approvedSubmissions' => $resource === 'nominees'
                 ? Soumission::where('statut', 'Validé')->orderBy('nomPrenom')->get(['id', 'nomPrenom', 'titreProjet'])
                 : collect(),
-            'selectedSubmission' => $resource === 'nominees' && !empty($viewData['selectedSubmissionId'] ?? null)
+            'selectedSubmission' => $resource === 'nominees' && ! empty($viewData['selectedSubmissionId'] ?? null)
                 ? Soumission::find($viewData['selectedSubmissionId'])
                 : null,
             'voteSettings' => $resource === 'vote-settings' ? ParametreVote::first() : null,
@@ -530,7 +531,7 @@ class AdminJuryController extends Controller
 
         return [
             'Participants' => (int) ($stats['nombre_participant'] ?? Assistant::count()),
-            'Total Montant' => number_format((float) ($stats['montant_total_participation'] ?? 0), 0, ',', ' ') . ' FCFA',
+            'Total Montant' => number_format((float) ($stats['montant_total_participation'] ?? 0), 0, ',', ' ').' FCFA',
             'Inscriptions Gratuites' => (int) ($stats['inscription_gratuite'] ?? 0),
             'Inscriptions Payantes' => (int) ($stats['inscription_payante'] ?? 0),
         ];
@@ -574,8 +575,8 @@ class AdminJuryController extends Controller
         $submissions = Soumission::query()
             ->when($category !== '', fn (Builder $query) => $query->where('categorie', $category))
             ->when($search !== '', fn (Builder $query) => $query->where(function (Builder $query) use ($search) {
-                $query->where('nomPrenom', 'like', '%' . $search . '%')
-                    ->orWhere('email', 'like', '%' . $search . '%');
+                $query->where('nomPrenom', 'like', '%'.$search.'%')
+                    ->orWhere('email', 'like', '%'.$search.'%');
             }))
             ->latest('id')
             ->paginate(15)
@@ -626,15 +627,15 @@ class AdminJuryController extends Controller
                 ->when(trim((string) ($request?->query('search') ?? '')) !== '', function (Builder $query) use ($request) {
                     $search = trim((string) $request->query('search'));
                     $query->where(function (Builder $query) use ($search) {
-                        $query->where('nom', 'like', '%' . $search . '%')
-                            ->orWhere('email', 'like', '%' . $search . '%');
+                        $query->where('nom', 'like', '%'.$search.'%')
+                            ->orWhere('email', 'like', '%'.$search.'%');
                     });
                 })
                 ->latest(), fn (Assistant $item) => [
                     'id' => $item->id,
                     'Type' => $item->payment_id ? 'Payant' : 'Gratuit',
-                    'Participant' => $item->nom . ' · ' . $item->email,
-                    'Profil' => $item->profil . ($item->nom_sponsor ? ' · ' . $item->nom_sponsor : ''),
+                    'Participant' => $item->nom.' · '.$item->email,
+                    'Profil' => $item->profil.($item->nom_sponsor ? ' · '.$item->nom_sponsor : ''),
                     'Statut' => $item->statut,
                     'Date d’inscription' => $item->created_at?->format('d/m/Y'),
                 ]),
@@ -675,7 +676,7 @@ class AdminJuryController extends Controller
             ]),
             'parrainages' => $this->paginateRows(Parrainage::latest(), fn (Parrainage $item) => [
                 'id' => $item->id,
-                'Nom' => trim(($item->prenom ?? '') . ' ' . ($item->nom ?? '')),
+                'Nom' => trim(($item->prenom ?? '').' '.($item->nom ?? '')),
                 'Email' => $item->email,
                 'Entreprise' => $item->entreprise,
                 'Téléphone' => $item->numero,
@@ -684,7 +685,7 @@ class AdminJuryController extends Controller
             'expert-applications' => $this->paginateRows(CandidatureExpert::with('panel:id,titre')
                 ->latest(), fn (CandidatureExpert $item) => [
                     'id' => $item->id,
-                    'Nom' => trim(($item->prenom ?? '') . ' ' . ($item->nom ?? '')),
+                    'Nom' => trim(($item->prenom ?? '').' '.($item->nom ?? '')),
                     'Email' => $item->email,
                     'Organisation' => $item->organisation,
                     'Expertise' => $item->domaine_expertise,
@@ -708,16 +709,16 @@ class AdminJuryController extends Controller
                 'Commentaire jury' => $item->commentaire_jury,
             ]),
             'valid-keynotes' => $this->paginateRows(Keynote::where('statut', 'valide')->latest(), fn (Keynote $item) => [
-                    'id' => $item->id,
-                    'Titre' => $item->titre,
-                    'Intervenant' => $item->nom_intervenant,
-                    'Email' => $item->email,
-                    'Type' => $item->type,
-                    'Format' => $item->format,
-                    'Statut' => $item->statut,
-                    'Note jury' => $item->note_jury,
-                    'Commentaire jury' => $item->commentaire_jury,
-                ]),
+                'id' => $item->id,
+                'Titre' => $item->titre,
+                'Intervenant' => $item->nom_intervenant,
+                'Email' => $item->email,
+                'Type' => $item->type,
+                'Format' => $item->format,
+                'Statut' => $item->statut,
+                'Note jury' => $item->note_jury,
+                'Commentaire jury' => $item->commentaire_jury,
+            ]),
             'panels' => $this->paginateRows(Panel::latest(), fn (Panel $item) => [
                 'id' => $item->id,
                 'Titre' => $item->titre,
@@ -735,11 +736,11 @@ class AdminJuryController extends Controller
                     'Expire le' => $item->expires_at?->format('d/m/Y H:i'),
                 ]),
             'vote-settings' => $this->paginateRows(DB::table('parametre_votes')->orderByDesc('id'), fn ($item) => [
-                    'id' => $item->id,
-                    'Début' => $item->date_debut,
-                    'Fin' => $item->date_fin,
-                    'Statut' => $item->statut,
-                ]),
+                'id' => $item->id,
+                'Début' => $item->date_debut,
+                'Fin' => $item->date_fin,
+                'Statut' => $item->statut,
+            ]),
             'jury-settings' => [
                 'Juré connecté' => auth()->user()->name,
                 'Adresse e-mail' => auth()->user()->email,
@@ -754,7 +755,7 @@ class AdminJuryController extends Controller
             CandidatureExpert::with('panel:id,titre')->where('statut', $status)->latest(),
             fn (CandidatureExpert $item) => [
                 'id' => $item->id,
-                'Nom' => trim(($item->prenom ?? '') . ' ' . ($item->nom ?? '')),
+                'Nom' => trim(($item->prenom ?? '').' '.($item->nom ?? '')),
                 'Email' => $item->email,
                 'Organisation' => $item->organisation,
                 'Expertise' => $item->domaine_expertise,
@@ -939,7 +940,7 @@ class AdminJuryController extends Controller
         return collect($submissions)->map($map)->all();
     }
 
-    private function paginateRows($query, callable $map): LengthAwarePaginator
+    private function paginateRows(Builder|QueryBuilder $query, callable $map): LengthAwarePaginator
     {
         return $query->paginate(15)->withQueryString()->through($map);
     }
@@ -994,9 +995,9 @@ class AdminJuryController extends Controller
         $segments = explode('/', $normalized);
 
         return $normalized !== ''
-            && !in_array('..', $segments, true)
-            && !in_array('.', $segments, true)
-            && !str_contains($normalized, "\0")
+            && ! in_array('..', $segments, true)
+            && ! in_array('.', $segments, true)
+            && ! str_contains($normalized, "\0")
                 ? $normalized
                 : '';
     }

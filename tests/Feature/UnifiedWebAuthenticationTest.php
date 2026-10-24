@@ -267,6 +267,34 @@ class UnifiedWebAuthenticationTest extends TestCase
             ->assertSee('Catégorie 11');
     }
 
+    public function test_admin_member_list_paginates_across_pages(): void
+    {
+        $admin = User::create([
+            'name' => 'Pagination Admin',
+            'email' => 'member-pagination-admin@example.com',
+            'password' => Hash::make('secret123'),
+            'role_id' => '1',
+            'statut' => 'Actif',
+        ]);
+
+        foreach (range(1, 20) as $number) {
+            User::create([
+                'name' => 'Member '.$number,
+                'email' => 'member-'.$number.'@example.com',
+                'password' => Hash::make('secret123'),
+                'role_id' => '1',
+                'statut' => 'Actif',
+            ]);
+        }
+
+        $this->actingAs($admin)
+            ->get(route('admin.page', 'membres').'?page=2')
+            ->assertOk()
+            ->assertSee('Affichage de 16 à 21 sur 21 résultats')
+            ->assertSee('Member 20')
+            ->assertSee('aria-current="page"', false);
+    }
+
     public function test_non_admin_cannot_open_the_admin_category_page(): void
     {
         $participant = User::create([
