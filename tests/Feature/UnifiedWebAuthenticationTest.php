@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -17,7 +18,8 @@ class UnifiedWebAuthenticationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['app.key' => 'base64:' . base64_encode(str_repeat('t', 32))]);
+        config(['app.key' => 'base64:'.base64_encode(str_repeat('t', 32))]);
+        config(['services.recaptcha.site_key' => null, 'services.recaptcha.secret_key' => null]);
 
         Schema::create('users', function (Blueprint $table) {
             $table->id();
@@ -70,6 +72,104 @@ class UnifiedWebAuthenticationTest extends TestCase
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('Mot de passe oublié ?');
+    }
+
+    public function test_login_page_renders_recaptcha_when_configured(): void
+    {
+        config(['services.recaptcha.site_key' => 'local-site-key']);
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('class="g-recaptcha"', false)
+            ->assertSee('data-sitekey="local-site-key"', false);
+    }
+
+    public function test_web_login_verifies_recaptcha_before_sending_an_otp(): void
+    {
+        Mail::fake();
+        Http::fake([
+            'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true]),
+        ]);
+        config([
+            'services.recaptcha.site_key' => 'local-site-key',
+            'services.recaptcha.secret_key' => 'local-secret-key',
+        ]);
+
+        $user = User::create([
+            'name' => 'Web Admin',
+            'email' => 'web-admin@example.com',
+            'password' => Hash::make('secret123'),
+            'role_id' => '1',
+            'statut' => 'Actif',
+        ]);
+
+        $this->post(route('login.submit'), [
+            'email' => $user->email,
+            'password' => 'secret123',
+            'g-recaptcha-response' => 'valid-captcha-token',
+        ])->assertRedirect(route('otp.show'));
+
+        Http::assertSent(fn ($request) => $request->url() === 'https://www.google.com/recaptcha/api/siteverify'
+            && $request['secret'] === 'local-secret-key'
+            && $request['response'] === 'valid-captcha-token');
+        Mail::assertSent(Otpconnexion::class, fn (Otpconnexion $mail) => $mail->hasTo($user->email));
+    }
+
+    public function test_web_login_rejects_invalid_recaptcha_before_authentication(): void
+    {
+        Mail::fake();
+        Http::fake([
+            'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => false]),
+        ]);
+        config([
+            'services.recaptcha.site_key' => 'local-site-key',
+            'services.recaptcha.secret_key' => 'local-secret-key',
+        ]);
+
+        $user = User::create([
+            'name' => 'Web Admin',
+            'email' => 'web-admin@example.com',
+            'password' => Hash::make('secret123'),
+            'role_id' => '1',
+            'statut' => 'Actif',
+        ]);
+
+        $this->from(route('login'))->post(route('login.submit'), [
+            'email' => $user->email,
+            'password' => 'secret123',
+            'g-recaptcha-response' => 'invalid-captcha-token',
+        ])->assertRedirect(route('login'))
+            ->assertSessionHasErrors('captcha');
+
+        Mail::assertNothingSent();
+    }
+
+    public function test_web_login_fails_closed_when_recaptcha_secret_is_missing(): void
+    {
+        Mail::fake();
+        Http::fake();
+        config([
+            'services.recaptcha.site_key' => 'local-site-key',
+            'services.recaptcha.secret_key' => null,
+        ]);
+
+        $user = User::create([
+            'name' => 'Web Admin',
+            'email' => 'web-admin@example.com',
+            'password' => Hash::make('secret123'),
+            'role_id' => '1',
+            'statut' => 'Actif',
+        ]);
+
+        $this->from(route('login'))->post(route('login.submit'), [
+            'email' => $user->email,
+            'password' => 'secret123',
+            'g-recaptcha-response' => 'valid-captcha-token',
+        ])->assertRedirect(route('login'))
+            ->assertSessionHasErrors('captcha');
+
+        Http::assertNothingSent();
+        Mail::assertNothingSent();
     }
 
     public function test_web_login_sends_an_otp_and_verification_creates_a_session(): void

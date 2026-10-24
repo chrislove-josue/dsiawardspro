@@ -27,6 +27,15 @@
                        placeholder="Votre mot de passe" required>
 
                 <a class="text-link forgot-link" href="{{ route('password.request') }}">Mot de passe oublié ?</a>
+
+                @if (config('services.recaptcha.site_key'))
+                    <div class="captcha-container">
+                        <div class="g-recaptcha"
+                             data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+                    </div>
+                    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+                @endif
+
                 <button class="button button-primary button-full" type="submit">Se connecter</button>
             </form>
 

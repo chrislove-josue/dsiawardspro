@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
@@ -29,10 +30,45 @@ class AuthController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
+        $captchaEnabled = (bool) config('services.recaptcha.site_key');
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
+            'g-recaptcha-response' => [$captchaEnabled ? 'required' : 'nullable', 'string'],
         ]);
+
+        if ($captchaEnabled) {
+            $secret = config('services.recaptcha.secret_key');
+
+            if (! $secret) {
+                Log::error('Connexion CAPTCHA refusée : RECAPTCHA_SECRET_KEY manquante.');
+
+                return back()->withInput($request->only('email'))
+                    ->withErrors(['captcha' => 'Le service CAPTCHA n’est pas configuré. Veuillez contacter l’administrateur.']);
+            }
+
+            try {
+                $captchaResponse = Http::asForm()->timeout(5)->post(
+                    'https://www.google.com/recaptcha/api/siteverify',
+                    [
+                        'secret' => $secret,
+                        'response' => $credentials['g-recaptcha-response'],
+                        'remoteip' => $request->ip(),
+                    ]
+                );
+            } catch (\Illuminate\Http\Client\ConnectionException $exception) {
+                Log::warning('Vérification reCAPTCHA indisponible.', ['exception' => $exception]);
+
+                return back()->withInput($request->only('email'))
+                    ->withErrors(['captcha' => 'La vérification CAPTCHA est temporairement indisponible. Veuillez réessayer.']);
+            }
+
+            if (! $captchaResponse->successful() || $captchaResponse->json('success') !== true) {
+                return back()->withInput($request->only('email'))
+                    ->withErrors(['captcha' => 'Veuillez valider le CAPTCHA avant de continuer.']);
+            }
+        }
+
         $email = strtolower(trim($credentials['email']));
 
         $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
@@ -41,7 +77,7 @@ class AuthController extends Controller
             && (Hash::check($credentials['password'], $storedPassword)
                 || hash_equals($storedPassword, $credentials['password']));
 
-        if (!$user || !$passwordIsValid) {
+        if (! $user || ! $passwordIsValid) {
             return back()->withInput($request->only('email'))
                 ->withErrors(['email' => 'Identifiant ou mot de passe incorrect.']);
         }
@@ -151,7 +187,7 @@ class AuthController extends Controller
     {
         $email = $request->session()->get('password_reset_email');
 
-        if (!$email) {
+        if (! $email) {
             return redirect()->route('password.request');
         }
 
@@ -166,7 +202,7 @@ class AuthController extends Controller
         $email = $request->session()->get('password_reset_email');
         $record = $email ? PasswordResetToken::where('email', $email)->first() : null;
 
-        if (!$record || $record->isExpired() || !Hash::check($validated['code'], $record->token_hash)) {
+        if (! $record || $record->isExpired() || ! Hash::check($validated['code'], $record->token_hash)) {
             return back()->withErrors(['code' => 'Code invalide ou expiré.']);
         }
 
@@ -177,8 +213,8 @@ class AuthController extends Controller
 
     public function showResetPassword(Request $request): View|RedirectResponse
     {
-        if (!$request->session()->get('password_reset_verified')
-            || !$request->session()->get('password_reset_email')) {
+        if (! $request->session()->get('password_reset_verified')
+            || ! $request->session()->get('password_reset_email')) {
             return redirect()->route('password.request');
         }
 
@@ -193,8 +229,8 @@ class AuthController extends Controller
         $email = $request->session()->get('password_reset_email');
         $record = $email ? PasswordResetToken::where('email', $email)->first() : null;
 
-        if (!$email || !$request->session()->get('password_reset_verified')
-            || !$record || $record->isExpired()) {
+        if (! $email || ! $request->session()->get('password_reset_verified')
+            || ! $record || $record->isExpired()) {
             $request->session()->forget(['password_reset_email', 'password_reset_verified']);
 
             return redirect()->route('password.request')
@@ -202,7 +238,7 @@ class AuthController extends Controller
         }
 
         $user = User::whereRaw('LOWER(email) = ?', [strtolower($email)])->first();
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('password.request')
                 ->withErrors(['email' => 'Utilisateur introuvable.']);
         }
@@ -219,7 +255,7 @@ class AuthController extends Controller
     {
         $email = $request->session()->get('otp_pending_email');
 
-        if (!$email) {
+        if (! $email) {
             return redirect()->route('login')
                 ->withErrors(['email' => 'Veuillez vous reconnecter pour recevoir un code OTP.']);
         }
@@ -234,7 +270,7 @@ class AuthController extends Controller
         ]);
         $email = $request->session()->get('otp_pending_email');
 
-        if (!$email) {
+        if (! $email) {
             return redirect()->route('login')
                 ->withErrors(['email' => 'Votre demande de connexion a expiré. Veuillez recommencer.']);
         }
@@ -245,12 +281,12 @@ class AuthController extends Controller
             ->where('expires_at', '>', now())
             ->first();
 
-        if (!$otp) {
+        if (! $otp) {
             return back()->withErrors(['code' => 'Code OTP invalide ou expiré.']);
         }
 
         $user = User::whereRaw('LOWER(email) = ?', [strtolower($email)])->first();
-        if (!$user || $user->statut === 'Inactif') {
+        if (! $user || $user->statut === 'Inactif') {
             return redirect()->route('login')
                 ->withErrors(['email' => 'Aucun compte actif correspondant à cette adresse.']);
         }
@@ -266,7 +302,7 @@ class AuthController extends Controller
     public function resendOtp(Request $request): RedirectResponse
     {
         $email = $request->session()->get('otp_pending_email');
-        if (!$email) {
+        if (! $email) {
             return redirect()->route('login')
                 ->withErrors(['email' => 'Votre demande de connexion a expiré. Veuillez recommencer.']);
         }
@@ -277,7 +313,7 @@ class AuthController extends Controller
             })
             ->first();
 
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('login')
                 ->withErrors(['email' => 'Aucun compte actif correspondant à cette adresse.']);
         }
