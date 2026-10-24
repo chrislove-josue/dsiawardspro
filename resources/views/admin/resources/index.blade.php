@@ -137,11 +137,17 @@
                 <div class="panel">
                     <h2>Accès rapides</h2>
                     <div class="admin-quick-links">
-                        <a class="button button-primary" href="{{ route('admin.page', 'soumissions-completes') }}">Candidatures</a>
-                        <a class="button button-primary" href="{{ route('admin.page', 'participants') }}">Participants</a>
-                        <a class="button button-primary" href="{{ route('admin.page', 'programme') }}">Programmes</a>
-                        <a class="button button-primary" href="{{ route('admin.categories.index') }}">Catégories</a>
-                        <a class="button button-primary" href="{{ route('jury.dashboard') }}">Jury</a>
+                        @if ($resource === 'jury-dashboard')
+                            @foreach ($juryNavigation as $slug => $item)
+                                <a class="button button-primary" href="{{ $slug === 'page' ? route('jury.dashboard') : route('jury.page', $slug) }}">{{ $item[0] }}</a>
+                            @endforeach
+                        @else
+                            <a class="button button-primary" href="{{ route('admin.page', 'soumissions-completes') }}">Candidatures</a>
+                            <a class="button button-primary" href="{{ route('admin.page', 'participants') }}">Participants</a>
+                            <a class="button button-primary" href="{{ route('admin.page', 'programme') }}">Programmes</a>
+                            <a class="button button-primary" href="{{ route('admin.categories.index') }}">Catégories</a>
+                            <a class="button button-primary" href="{{ route('jury.dashboard') }}">Jury</a>
+                        @endif
                     </div>
                 </div>
             @endif
