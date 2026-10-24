@@ -160,5 +160,55 @@
             <p class="home-sponsor-note">Soutenu par les leaders du numérique territorial</p>
             <div class="official-cta"><a class="button button-outline" href="{{ route('public.partenaire') }}">Découvrir nos partenaires</a></div>
         </section>
+
+        <section class="home-faq-section" id="faqs">
+            <div class="section-heading">
+                <span class="eyebrow">FAQ</span>
+                <h2>Questions fréquentes</h2>
+                <p>Tout ce que vous devez savoir sur l’événement et les modalités de participation.</p>
+            </div>
+            <div class="home-faq-list">
+                <details>
+                    <summary>Qu’est-ce que le DSI AWARDS ?</summary>
+                    <p>Après le succès des précédentes éditions des DSI AWARDS, le Club DSI BENIN s’engage pour une nouvelle édition de l’événement. DSI Club veut rassembler les Décideurs des Systèmes d’Information du Bénin autour d’une compétition de présentation de projets numériques, de distinctions et d’activités connexes, de réseautage et d’une soirée de gala.</p>
+                </details>
+                <details>
+                    <summary>Qui peut participer ?</summary>
+                    <p>Toute entreprise publique ou privée, agence gouvernementale ou personne physique intervenant dans le domaine du numérique et de la digitalisation peut postuler dans l’une des catégories. Le dossier de candidature est à soumettre sur le site web.</p>
+                </details>
+                <details open>
+                    <summary>Quelles sont les conditions de participation ?</summary>
+                    <p>Afin de préparer votre demande, veuillez respecter les critères d’éligibilité ci-dessous. Les dossiers incomplets ne seront pas présentés au jury et toute candidature ne répondant pas aux critères énoncés ne sera pas prise en considération pour l’attribution d’un prix.</p>
+                    <ol>
+                        <li>Être de nationalité béninoise.</li>
+                        <li>Être un acteur de l’écosystème numérique à titre individuel, professionnel (privé ou public) ou associatif.</li>
+                        <li>Avoir une ancienneté de trois ans minimum dans le domaine du numérique (uniquement pour les DSI).</li>
+                        <li>Pouvoir apporter une preuve matérielle et récente qui supporte la candidature.</li>
+                    </ol>
+                </details>
+                <details>
+                    <summary>Comment soumettre une candidature ?</summary>
+                    <p>Créez un compte, connectez-vous à votre espace personnel et cliquez sur « Soumettre ma candidature » pour accéder au formulaire.</p>
+                    <a href="{{ route('public.candidature') }}">Découvrir le parcours candidat</a>
+                </details>
+                <details>
+                    <summary>Je suis à l’extérieur du Bénin, mais je suis béninois(e). Puis-je participer ?</summary>
+                    <p>Pour toute question sur les modalités de participation, contactez l’équipe des DSI Awards.</p>
+                </details>
+                <details>
+                    <summary>Quels sont les frais de dossier ?</summary>
+                    <p>La soumission de candidature est gratuite.</p>
+                </details>
+                <details>
+                    <summary>Quelle est la date de clôture des candidatures ?</summary>
+                    <p>Les inscriptions sont ouvertes du 30 juillet au 10 septembre 2026.</p>
+                </details>
+                <details>
+                    <summary>Comment savoir si ma candidature est sélectionnée ?</summary>
+                    <p>Les candidatures sont examinées selon les critères d’éligibilité. Les candidats retenus sont informés par l’équipe des DSI Awards et les résultats sont communiqués lors de la cérémonie de remise des trophées.</p>
+                </details>
+            </div>
+            <p class="home-faq-contact">Vous ne trouvez pas votre réponse ? <a href="{{ route('public.contact') }}">Contactez notre équipe support</a></p>
+        </section>
     </div>
 @endsection

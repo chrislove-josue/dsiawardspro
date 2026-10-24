@@ -110,6 +110,8 @@ class UnifiedPublicPagesTest extends TestCase
             ->assertSee('À propos de l’événement')
             ->assertSee('Soumettez votre candidature')
             ->assertSee('Découvrez nos lauréats de l’édition précédente')
+            ->assertSee('Questions fréquentes')
+            ->assertSee('Quels sont les frais de dossier ?')
             ->assertSee('dsi-awards5.PNG')
             ->assertSee('videos/dsi-awards-2026.mp4');
     }

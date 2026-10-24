@@ -237,6 +237,14 @@ td { padding: 12px 10px; }
 .home-sponsor-grid > div { align-items: center; background: #fbfcfc; border: 1px solid #edf2f0; border-radius: 12px; display: flex; height: 94px; justify-content: center; padding: 12px; }
 .home-sponsor-grid img { max-height: 66px; max-width: 100%; object-fit: contain; }
 .home-sponsor-note { color: #6d817d; font-size: 11px; font-weight: 800; letter-spacing: .14em; margin: 24px 0 0; text-align: center; text-transform: uppercase; }
+.home-faq-section { background: white; border: 1px solid #e4ece9; border-radius: 30px; margin: 70px 0 0; padding: clamp(24px, 5vw, 54px); }
+.home-faq-list { display: grid; gap: 10px; margin: 0 auto; max-width: 900px; }
+.home-faq-list details { background: #fbfcfc; border: 1px solid #e2eae7; border-radius: 12px; padding: 0 18px; }
+.home-faq-list summary { color: #163f3b; cursor: pointer; font-size: 16px; font-weight: 700; line-height: 1.5; list-style-position: outside; padding: 17px 0; }
+.home-faq-list details p, .home-faq-list details li { color: #5b716c; font-size: 14px; line-height: 1.8; }
+.home-faq-list details ol { display: grid; gap: 5px; padding-left: 22px; }
+.home-faq-list details a, .home-faq-contact a { color: #087c73; font-weight: 700; }
+.home-faq-contact { color: #647a75; margin: 24px auto 0; max-width: 900px; text-align: center; }
 .official-page { padding-top: 44px; }
 .official-page > .official-intro { color: #405d57; font-size: 18px; font-weight: 700; line-height: 1.8; margin: 0 auto 18px; max-width: 1040px; text-align: center; }
 .official-lead { color: #526b67; font-size: 16px; line-height: 1.8; margin: 0 auto 34px; max-width: 1000px; text-align: center; }
