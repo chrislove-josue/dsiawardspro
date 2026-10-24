@@ -1,7 +1,23 @@
 <?php
 
 use App\Http\Controllers\Web\PublicSiteController;
+use App\Http\Controllers\Web\ParticipantController;
 use Illuminate\Support\Facades\Route;
+
+Route::middleware('auth')->group(function () {
+    Route::get('/ep', [ParticipantController::class, 'dashboard'])->name('participant.dashboard');
+    Route::get('/ep/participants', [ParticipantController::class, 'dashboard'])->name('participant.participants');
+    Route::get('/profile', [ParticipantController::class, 'profile'])->name('participant.profile');
+    Route::get('/soumissionner', [ParticipantController::class, 'submissionForm'])->name('participant.submission.create');
+    Route::post('/soumissionner', [ParticipantController::class, 'storeSubmission'])
+        ->middleware('throttle:5,1')
+        ->name('participant.submission.store');
+    Route::get('/ma-candidature', [ParticipantController::class, 'showSubmission'])->name('participant.submission.show');
+    Route::get('/modifier-candidature', [ParticipantController::class, 'editSubmissionForm'])->name('participant.submission.edit');
+    Route::put('/modifier-candidature', [ParticipantController::class, 'updateSubmission'])
+        ->middleware('throttle:5,1')
+        ->name('participant.submission.update');
+});
 
 $publicPages = [
     'appel-experts',
@@ -11,14 +27,11 @@ $publicPages = [
     'dossier-presse',
     'edition',
     'keynotes',
-    'ma-candidature',
-    'modifier-candidature',
     'panels',
     'parrainage',
     'partenaire',
     'participer',
     'programme',
-    'soumissionner',
     'test',
     'vote',
 ];

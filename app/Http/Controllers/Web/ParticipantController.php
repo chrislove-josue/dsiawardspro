@@ -86,11 +86,12 @@ class ParticipantController extends Controller
             $validated['fichierProjet'] = $this->storeProjectFiles($request, $newFiles);
 
             $soumission = DB::transaction(fn () => Soumission::create($validated));
-            Mail::to($soumission->email)->send(new SoumissionConfirmee($soumission));
         } catch (\Throwable $exception) {
             Storage::disk('public')->delete($newFiles);
             throw $exception;
         }
+
+        Mail::to($soumission->email)->send(new SoumissionConfirmee($soumission));
 
         return redirect()->route('participant.submission.show')
             ->with('status', 'Votre candidature a bien été soumise.');

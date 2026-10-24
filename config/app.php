@@ -71,6 +71,8 @@ return [
 
     'timezone' => 'Africa/Lagos',
 
+    'submission_deadline' => env('SUBMISSION_DEADLINE', '2026-12-31 23:59:59'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
