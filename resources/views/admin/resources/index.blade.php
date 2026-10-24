@@ -152,6 +152,20 @@
                 </div>
             @endif
         @else
+            @if ($resource === 'participants')
+                <section class="admin-participant-stats panel">
+                    <header class="admin-participant-stats-header"><h2>Statistique</h2></header>
+                    <div class="admin-participant-stat-grid">
+                        @foreach ($participantStats as $label => $value)
+                            <article class="admin-participant-stat">
+                                <span class="admin-participant-stat-icon" aria-hidden="true">{{ $loop->first ? '♙' : ($loop->iteration === 2 ? '₣' : '↗') }}</span>
+                                <div><strong>{{ $value }}</strong><h3>{{ $label }}</h3></div>
+                            </article>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+
             @if ($resource === 'users')
             <div class="panel">
                 <h2>Créer un compte administrateur</h2>
@@ -247,15 +261,25 @@
             @endif
             <div class="panel table-panel">
                 <div class="table-heading">
-                    <h2>{{ $title }}</h2>
+                    <h2>{{ $resource === 'participants' ? 'Liste des participants' : $title }}</h2>
                     <span class="muted">{{ count($rows) }} résultat(s) affiché(s)</span>
                 </div>
+                @if ($resource === 'participants')
+                    <form method="GET" action="{{ route('admin.page', 'participants') }}" class="admin-list-search">
+                        <label class="sr-only" for="participant-search">Rechercher par nom ou adresse email</label>
+                        <input id="participant-search" type="search" name="search" value="{{ request('search') }}" placeholder="Rechercher par nom…">
+                        <button class="button button-primary button-small" type="submit">Rechercher</button>
+                        @if (request()->filled('search'))
+                            <a class="text-link" href="{{ route('admin.page', 'participants') }}">Effacer</a>
+                        @endif
+                    </form>
+                @endif
                 <div class="table-scroll">
                     <table>
                         <thead>
                             <tr>
                                 @foreach ($columns as $column)
-                                    @if (!in_array($column, ['Dossier', 'Synthèse', 'recovery_type', 'recovery_path'], true))
+                                    @if (!in_array($column, ['id', 'Dossier', 'Synthèse', 'recovery_type', 'recovery_path'], true))
                                         <th>{{ $column }}</th>
                                     @endif
                                 @endforeach
@@ -280,7 +304,7 @@
                             @forelse ($rows as $row)
                                 <tr>
                                     @foreach ($row as $column => $value)
-                                        @if (in_array($column, ['Dossier', 'Synthèse', 'recovery_type', 'recovery_path'], true))
+                                        @if (in_array($column, ['id', 'Dossier', 'Synthèse', 'recovery_type', 'recovery_path'], true))
                                             @continue
                                         @endif
                                         @if ($resource === 'users' && in_array($column, ['Nom', 'Email', 'Statut'], true))
@@ -298,7 +322,15 @@
                                                 @endif
                                             </td>
                                         @else
-                                            <td>{{ is_scalar($value) || $value === null ? ($value ?? '—') : json_encode($value) }}</td>
+                                            <td>
+                                                @if ($resource === 'participants' && $column === 'Type')
+                                                    <span class="admin-status-badge {{ $value === 'Payant' ? 'is-approved' : 'is-pending' }}">{{ $value }}</span>
+                                                @elseif ($resource === 'participants' && $column === 'Statut')
+                                                    <span class="admin-status-badge {{ $value === 'Validé' ? 'is-approved' : ($value === 'Rejeté' ? 'is-rejected' : 'is-pending') }}">{{ $value ?: 'En attente' }}</span>
+                                                @else
+                                                    {{ is_scalar($value) || $value === null ? ($value ?? '—') : json_encode($value) }}
+                                                @endif
+                                            </td>
                                         @endif
                                     @endforeach
                                     @if (isset($row['Dossier']))

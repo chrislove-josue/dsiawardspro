@@ -42,8 +42,16 @@
         <div class="panel table-panel">
             <div class="table-heading">
                 <h2>Catégories existantes</h2>
-                <span class="muted">{{ $categories->count() }} catégorie(s)</span>
+                <span class="muted">{{ $categories->total() }} catégorie(s)</span>
             </div>
+            <form method="GET" action="{{ route('admin.categories.index') }}" class="admin-list-search">
+                <label class="sr-only" for="category-search">Rechercher par nom de catégorie</label>
+                <input id="category-search" type="search" name="search" value="{{ $categorySearch }}" placeholder="Rechercher par nom…">
+                <button class="button button-primary button-small" type="submit">Rechercher</button>
+                @if ($categorySearch !== '')
+                    <a class="text-link" href="{{ route('admin.categories.index') }}">Effacer</a>
+                @endif
+            </form>
             <div class="table-scroll">
                 <div hidden>
                     @foreach ($categories as $categorie)
@@ -80,6 +88,9 @@
                     </tbody>
                 </table>
             </div>
+            @if ($categories->hasPages())
+                <div class="admin-dashboard-pagination">{{ $categories->links() }}</div>
+            @endif
         </div>
     </section>
 @endsection

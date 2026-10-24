@@ -11,12 +11,19 @@ use Illuminate\View\View;
 
 class CategorieController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $this->authorizeAdmin();
+        $validated = $request->validate(['search' => ['nullable', 'string', 'max:150']]);
+        $search = trim($validated['search'] ?? '');
 
         return view('admin.categories.index', [
-            'categories' => categorie::orderBy('nom')->get(),
+            'categories' => categorie::query()
+                ->when($search !== '', fn ($query) => $query->where('nom', 'like', '%' . $search . '%'))
+                ->orderBy('nom')
+                ->paginate(10)
+                ->withQueryString(),
+            'categorySearch' => $search,
         ]);
     }
 
