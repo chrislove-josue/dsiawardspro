@@ -237,6 +237,36 @@ class UnifiedWebAuthenticationTest extends TestCase
         ]);
     }
 
+    public function test_admin_category_pagination_renders_the_current_page_and_controls(): void
+    {
+        $admin = User::create([
+            'name' => 'Category Admin',
+            'email' => 'category-pagination@example.com',
+            'password' => Hash::make('secret123'),
+            'role_id' => '1',
+            'statut' => 'Actif',
+        ]);
+
+        foreach (range(1, 11) as $number) {
+            DB::table('categories')->insert([
+                'nom' => sprintf('Catégorie %02d', $number),
+                'prix' => 0,
+                'statut' => 'Actif',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $this->actingAs($admin)
+            ->get(route('admin.categories.index', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('Affichage de 11 à 11 sur 11 résultats')
+            ->assertSee('aria-current="page"', false)
+            ->assertSee('Précédent')
+            ->assertSee('Suivant')
+            ->assertSee('Catégorie 11');
+    }
+
     public function test_non_admin_cannot_open_the_admin_category_page(): void
     {
         $participant = User::create([
