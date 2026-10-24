@@ -1139,7 +1139,7 @@ td { padding: 12px 10px; }
 .submission-analysis-more dt { color: #687d78; text-transform: capitalize; }
 .submission-analysis-more dd { font-weight: 700; margin: 0; }
 .submission-prescreening-card { padding: clamp(20px, 3vw, 30px); }
-.submission-section-heading { align-items: flex-start; margin-bottom: 24px; }
+.submission-section-heading { align-items: flex-start; flex-direction: column; gap: 6px; margin-bottom: 24px; }
 .submission-criteria-grid { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .submission-criterion { border: 1px solid #e0eae7; border-radius: 14px; display: grid; gap: 10px; margin: 0; min-width: 0; padding: 16px; }
 .submission-criterion label,
@@ -1189,6 +1189,7 @@ td { padding: 12px 10px; }
 .submission-files h4 { color: #315b55; font-size: 13px; margin: 0 0 9px; }
 .submission-file { align-items: center; border-top: 1px solid #edf2f0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; padding: 10px 0; }
 .submission-file > span { color: #526b67; font-size: 12px; overflow-wrap: anywhere; }
+.submission-file-missing { color: #9b6b22; font-size: 11px; font-weight: 700; }
 .submission-file > div,
 .submission-project-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .submission-file a,

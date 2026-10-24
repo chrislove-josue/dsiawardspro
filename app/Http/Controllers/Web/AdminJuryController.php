@@ -150,10 +150,11 @@ class AdminJuryController extends Controller
                 'index' => $index,
                 'path' => $this->safeStoragePath($path),
             ])
-            ->filter(fn (array $file) => $file['path'] !== '' && $storage->exists($file['path']))
+            ->filter(fn (array $file) => $file['path'] !== '')
             ->map(fn (array $file) => [
                 'index' => $file['index'],
                 'name' => basename($file['path']),
+                'available' => $storage->exists($file['path']),
                 'openUrl' => route('admin.submission.files.show', ['soumission' => $soumission, 'fileIndex' => $file['index']]),
                 'downloadUrl' => route('admin.submission.files.show', ['soumission' => $soumission, 'fileIndex' => $file['index'], 'download' => 1]),
             ])

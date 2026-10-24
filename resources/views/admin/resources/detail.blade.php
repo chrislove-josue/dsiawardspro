@@ -220,10 +220,14 @@
                         @forelse ($files as $file)
                             <div class="submission-file">
                                 <span>{{ $file['name'] }}</span>
-                                <div>
-                                    <a href="{{ $file['openUrl'] }}" target="_blank" rel="noopener">Ouvrir</a>
-                                    <a href="{{ $file['downloadUrl'] }}">Télécharger</a>
-                                </div>
+                                @if ($file['available'])
+                                    <div>
+                                        <a href="{{ $file['openUrl'] }}" target="_blank" rel="noopener">Ouvrir</a>
+                                        <a href="{{ $file['downloadUrl'] }}">Télécharger</a>
+                                    </div>
+                                @else
+                                    <span class="submission-file-missing">Fichier non disponible sur ce serveur</span>
+                                @endif
                             </div>
                         @empty
                             <p class="submission-muted">Aucun document disponible.</p>
