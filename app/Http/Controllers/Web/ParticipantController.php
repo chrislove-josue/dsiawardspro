@@ -30,6 +30,15 @@ class ParticipantController extends Controller
         'Production de Contenu Numérique',
     ];
 
+    public function recoveryPage(string $token): \Illuminate\Http\Response
+    {
+        abort_unless(strlen($token) >= 32 && strlen($token) <= 200, 404);
+
+        return response()
+            ->view('participant.recovery', ['token' => $token])
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    }
+
     public function dashboard(Request $request): View
     {
         $soumission = $this->findMySubmission($request);

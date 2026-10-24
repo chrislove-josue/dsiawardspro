@@ -4,6 +4,10 @@ use App\Http\Controllers\Web\PublicSiteController;
 use App\Http\Controllers\Web\ParticipantController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/recuperation-candidature/{token}', [ParticipantController::class, 'recoveryPage'])
+    ->where('token', '[A-Za-z0-9_-]+')
+    ->name('participant.recovery');
+
 Route::middleware('auth')->group(function () {
     Route::get('/ep', [ParticipantController::class, 'dashboard'])->name('participant.dashboard');
     Route::get('/ep/participants', [ParticipantController::class, 'dashboard'])->name('participant.participants');
