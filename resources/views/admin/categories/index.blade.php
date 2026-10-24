@@ -45,6 +45,15 @@
                 <span class="muted">{{ $categories->count() }} catégorie(s)</span>
             </div>
             <div class="table-scroll">
+                <div hidden>
+                    @foreach ($categories as $categorie)
+                        <form id="update-{{ $categorie->id }}" method="POST"
+                              action="{{ route('admin.categories.update', $categorie) }}">
+                            @csrf
+                            @method('PUT')
+                        </form>
+                    @endforeach
+                </div>
                 <table>
                     <thead>
                         <tr><th>Nom</th><th>Prix des votes</th><th>Statut</th><th>Actions</th></tr>
@@ -52,11 +61,6 @@
                     <tbody>
                         @forelse ($categories as $categorie)
                             <tr>
-                                <form id="update-{{ $categorie->id }}" method="POST"
-                                      action="{{ route('admin.categories.update', $categorie) }}">
-                                    @csrf
-                                    @method('PUT')
-                                </form>
                                 <td><input form="update-{{ $categorie->id }}" name="nom" aria-label="Nom"
                                            value="{{ $categorie->nom }}" required></td>
                                 <td><input form="update-{{ $categorie->id }}" name="prix" aria-label="Prix des votes"
