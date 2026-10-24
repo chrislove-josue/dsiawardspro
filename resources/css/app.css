@@ -810,6 +810,13 @@ td { padding: 12px 10px; }
 .admin-theme-dark .admin-page-shell input,
 .admin-theme-dark .admin-page-shell select,
 .admin-theme-dark .admin-page-shell textarea { background: #11201e; border-color: #35504b; color: #e1efec; }
+.admin-theme-dark .submission-actions-menu > summary { color: #d4e3df; }
+.admin-theme-dark .submission-actions-menu > summary:hover,
+.admin-theme-dark .submission-actions-menu[open] > summary { background: #1d3e39; }
+.admin-theme-dark .submission-actions-popover { background: #172624; border-color: #35504b; }
+.admin-theme-dark .submission-actions-popover a { color: #d4e3df; }
+.admin-theme-dark .submission-actions-popover a:hover { background: #203431; color: #9be5d8; }
+.admin-theme-dark .submission-nomination-warning { background: #302b1d; border-color: #514b2c; color: #e6d39d; }
 
 .admin-dashboard-shell {
     align-content: start;
@@ -957,6 +964,54 @@ td { padding: 12px 10px; }
 .admin-dashboard-table th { background: #f7faf9; color: #55716b; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
 .admin-dashboard-table td { color: #34534d; font-size: 13px; }
 .admin-dashboard-table tbody tr:hover { background: #f7fbfa; }
+.submission-actions-menu { position: relative; }
+.submission-actions-menu > summary {
+    align-items: center;
+    background: transparent;
+    border-radius: 999px;
+    color: #123e3a;
+    cursor: pointer;
+    display: flex;
+    font-size: 23px;
+    font-weight: 800;
+    height: 36px;
+    justify-content: center;
+    list-style: none;
+    width: 42px;
+}
+.submission-actions-menu > summary::-webkit-details-marker { display: none; }
+.submission-actions-menu > summary:hover,
+.submission-actions-menu[open] > summary { background: #e8f4f1; }
+.submission-actions-popover {
+    background: #fff;
+    border: 1px solid #e2e9e7;
+    border-radius: 13px;
+    box-shadow: 0 10px 28px #133b3526;
+    min-width: 205px;
+    padding: 6px;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 5px);
+    z-index: 30;
+}
+.submission-actions-popover a {
+    align-items: center;
+    border-radius: 8px;
+    color: #264a45;
+    display: flex;
+    font-size: 13px;
+    gap: 10px;
+    padding: 10px 11px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.submission-actions-popover a:hover { background: #eff7f5; color: #087c73; }
+.submission-actions-popover a span { color: #64827b; font-size: 15px; width: 15px; }
+.admin-page-shell .table-panel:has(.submission-actions-menu[open]) .table-scroll { overflow: visible; }
+.admin-dashboard-submissions:has(.submission-actions-menu[open]) { overflow: visible; }
+.admin-dashboard-submissions:has(.submission-actions-menu[open]) .admin-dashboard-table-wrap { overflow: visible; }
+.submission-nomination-warning { background: #fff8e8; border: 1px solid #f0dfb7; border-radius: 9px; color: #785d25; font-size: 13px; grid-column: 1 / -1; margin: 0; padding: 12px 14px; }
+.submission-nomination-warning a { color: #087c73; font-weight: 700; text-decoration: underline; }
 .admin-status-badge {
     background: #fff4da;
     border-radius: 999px;

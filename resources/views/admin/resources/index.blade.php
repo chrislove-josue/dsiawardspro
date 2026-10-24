@@ -110,7 +110,15 @@
                                                 {{ $submission->statut ?: 'En attente' }}
                                             </span>
                                         </td>
-                                        <td data-label="Actions"><a class="text-link" href="{{ route('admin.submission.show', $submission) }}">Voir le dossier</a></td>
+                                        <td data-label="Actions">
+                                            <details class="submission-actions-menu">
+                                                <summary aria-label="Actions pour {{ $submission->nomPrenom }}">⋯</summary>
+                                                <div class="submission-actions-popover">
+                                                    <a href="{{ route('admin.submission.show', $submission) }}"><span aria-hidden="true">◉</span> Voir la soumission</a>
+                                                    <a href="{{ route('admin.page', ['page' => 'nominer', 'soumission_id' => $submission->id]) }}"><span aria-hidden="true">♙</span> Nominer</a>
+                                                </div>
+                                            </details>
+                                        </td>
                                     </tr>
                                 @empty
                                     <tr>
@@ -206,10 +214,13 @@
                         <select name="soumission_id" required>
                             <option value="">Sélectionner une candidature</option>
                             @foreach ($approvedSubmissions as $submission)
-                                <option value="{{ $submission->id }}">{{ $submission->nomPrenom }} — {{ $submission->titreProjet }}</option>
+                                <option value="{{ $submission->id }}" @selected((string) ($selectedSubmissionId ?? '') === (string) $submission->id)>{{ $submission->nomPrenom }} — {{ $submission->titreProjet }}</option>
                             @endforeach
                         </select>
                     </label>
+                    @if ($selectedSubmission && $selectedSubmission->statut !== 'Validé')
+                        <p class="submission-nomination-warning">Cette candidature doit être validée avant de pouvoir être nominée. <a href="{{ route('admin.submission.show', $selectedSubmission) }}">Ouvrir le dossier</a></p>
+                    @endif
                     <label>Catégories
                         <select name="categorie_ids[]" multiple required>
                             @foreach ($categories as $category)
@@ -334,7 +345,18 @@
                                         @endif
                                     @endforeach
                                     @if (isset($row['Dossier']))
-                                        <td><a href="{{ $row['Dossier'] }}">Ouvrir</a> · <a href="{{ $row['Synthèse'] }}">Synthèse</a></td>
+                                        <td>
+                                            <details class="submission-actions-menu">
+                                                <summary aria-label="Actions pour {{ $row['Candidat'] ?? $row['Email'] ?? 'cette soumission' }}">⋯</summary>
+                                                <div class="submission-actions-popover">
+                                                    <a href="{{ $row['Dossier'] }}"><span aria-hidden="true">◉</span> Voir la soumission</a>
+                                                    <a href="{{ route('admin.page', ['page' => 'nominer', 'soumission_id' => $row['id']]) }}"><span aria-hidden="true">♙</span> Nominer</a>
+                                                    @if (isset($row['Synthèse']))
+                                                        <a href="{{ $row['Synthèse'] }}"><span aria-hidden="true">▤</span> Voir la synthèse</a>
+                                                    @endif
+                                                </div>
+                                            </details>
+                                        </td>
                                     @elseif ($resource === 'submission-inventory' && ($row['Présent'] ?? null) === 'Non')
                                         <td>
                                             <form method="POST" action="{{ route('admin.submission.recovery', $row['id']) }}">

@@ -92,6 +92,12 @@ class AdminJuryController extends Controller
         if ($page === 'participants') {
             $request->validate(['search' => ['nullable', 'string', 'max:150']]);
         }
+        $viewData = [];
+        if ($page === 'nominer') {
+            $viewData['selectedSubmissionId'] = $request->validate([
+                'soumission_id' => ['nullable', 'integer', 'exists:soumissions,id'],
+            ])['soumission_id'] ?? null;
+        }
 
         [$title, $resource] = self::ADMIN_PAGES[$page];
 
@@ -99,7 +105,7 @@ class AdminJuryController extends Controller
             $title,
             $resource,
             $this->resourceRows($resource, $request),
-            $resource === 'dashboard' ? $this->dashboardViewData($request) : []
+            array_merge($viewData, $resource === 'dashboard' ? $this->dashboardViewData($request) : [])
         );
     }
 
@@ -120,6 +126,7 @@ class AdminJuryController extends Controller
             'id' => $item->id,
             'Candidat' => $item->nomPrenom,
             'Email' => $item->email,
+            'Ville' => $item->ville,
             'Catégorie' => $item->categorie,
             'Projet' => $item->titreProjet,
             'Statut' => $item->statut,
@@ -506,6 +513,9 @@ class AdminJuryController extends Controller
             'approvedSubmissions' => $resource === 'nominees'
                 ? Soumission::where('statut', 'Validé')->orderBy('nomPrenom')->get(['id', 'nomPrenom', 'titreProjet'])
                 : collect(),
+            'selectedSubmission' => $resource === 'nominees' && !empty($viewData['selectedSubmissionId'] ?? null)
+                ? Soumission::find($viewData['selectedSubmissionId'])
+                : null,
             'voteSettings' => $resource === 'vote-settings' ? ParametreVote::first() : null,
             'participantStats' => $resource === 'participants' ? $this->participantStats() : [],
         ], $viewData));
@@ -906,6 +916,7 @@ class AdminJuryController extends Controller
             'id' => $item->id,
             'Candidat' => $item->nomPrenom,
             'Email' => $item->email,
+            'Ville' => $item->ville,
             'Catégorie' => $item->categorie,
             'Projet' => $item->titreProjet,
             'Statut' => $item->statut,

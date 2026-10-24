@@ -305,7 +305,9 @@ class UnifiedParticipantWebTest extends TestCase
             ->assertSee('Projets validés')
             ->assertSee('Liste des soumissions reçues')
             ->assertSee('Participant Example')
-            ->assertSee('Voir le dossier');
+            ->assertSee('Voir la soumission')
+            ->assertSee('Nominer')
+            ->assertSee('admin/nominer?soumission_id=' . $submission->id);
 
         $this->actingAs($admin)
             ->get(route('admin.dashboard', ['category' => 'Innovation numérique', 'search' => 'Participant']))
@@ -337,6 +339,19 @@ class UnifiedParticipantWebTest extends TestCase
             ->assertSee('Télécharger')
             ->assertDontSee('nomPrenom');
 
+        $this->actingAs($admin)
+            ->get(route('admin.page', ['page' => 'nominer', 'soumission_id' => $submission->id]))
+            ->assertOk()
+            ->assertSee('Cette candidature doit être validée avant de pouvoir être nominée.')
+            ->assertSee('Ouvrir le dossier');
+
+        $submission->update(['statut' => 'Validé']);
+        $this->actingAs($admin)
+            ->get(route('admin.page', ['page' => 'nominer', 'soumission_id' => $submission->id]))
+            ->assertOk()
+            ->assertSee('value="' . $submission->id . '" selected', false);
+
+        $submission->update(['statut' => 'En attente']);
         $this->actingAs($admin)
             ->get(route('admin.submission.files.show', ['soumission' => $submission, 'fileIndex' => 0]))
             ->assertOk();
