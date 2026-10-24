@@ -176,6 +176,9 @@
                                 @if ($hasSubmissionLinks)
                                     <th>Actions</th>
                                 @endif
+                                @if ($resource === 'submission-inventory')
+                                    <th>Récupération</th>
+                                @endif
                                 @if (in_array($resource, ['participants', 'nominees'], true))
                                     <th>Actions</th>
                                 @endif
@@ -191,7 +194,7 @@
                             @forelse ($rows as $row)
                                 <tr>
                                     @foreach ($row as $column => $value)
-                                        @if ($column === 'Dossier' || $column === 'Synthèse')
+                                        @if (in_array($column, ['Dossier', 'Synthèse', 'recovery_type', 'recovery_path'], true))
                                             @continue
                                         @endif
                                         @if ($resource === 'users' && in_array($column, ['Nom', 'Email', 'Statut'], true))
@@ -214,6 +217,17 @@
                                     @endforeach
                                     @if (isset($row['Dossier']))
                                         <td><a href="{{ $row['Dossier'] }}">Ouvrir</a> · <a href="{{ $row['Synthèse'] }}">Synthèse</a></td>
+                                    @elseif ($resource === 'submission-inventory' && ($row['Présent'] ?? null) === 'Non')
+                                        <td>
+                                            <form method="POST" action="{{ route('admin.submission.recovery', $row['id']) }}">
+                                                @csrf
+                                                <input type="hidden" name="files[0][type]" value="{{ $row['recovery_type'] }}">
+                                                <input type="hidden" name="files[0][path]" value="{{ $row['recovery_path'] }}">
+                                                <button class="button button-small button-primary" type="submit">Demander la pièce</button>
+                                            </form>
+                                        </td>
+                                    @elseif ($resource === 'submission-inventory')
+                                        <td>—</td>
                                     @elseif ($resource === 'participants' && isset($row['id']))
                                         <td>
                                             <form method="POST" action="{{ route('admin.participants.decide', $row['id']) }}" class="admin-row-action">

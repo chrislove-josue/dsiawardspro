@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\SoumissionController as ApiSoumissionController;
 use App\Mail\CandidatureRejetee;
 use App\Mail\CandidatureSelectionnee;
 use App\Mail\KeynoteRejetee;
@@ -212,6 +213,18 @@ class AdminJuryController extends Controller
         $soumission->update($validated);
 
         return back()->with('status', 'Statut de candidature mis à jour.');
+    }
+
+    public function sendFileRecoveryRequest(Request $request, Soumission $soumission): RedirectResponse
+    {
+        $this->authorizeAdmin();
+        $response = app(ApiSoumissionController::class)
+            ->sendCompleteFileRecoveryRequest($request, $soumission->id);
+        $message = $response->getData(true)['message'] ?? 'Impossible d’envoyer la demande de récupération.';
+
+        return $response->getStatusCode() === 201
+            ? back()->with('status', $message)
+            : back()->withErrors(['recovery' => $message]);
     }
 
     public function storeAdminUser(Request $request): RedirectResponse
@@ -679,8 +692,8 @@ class AdminJuryController extends Controller
         return $this->requiredSubmissionFields(Soumission::query())->latest('id')->limit(200)->get()
             ->flatMap(function (Soumission $submission) use ($storage) {
                 $files = array_filter(array_merge(
-                    [['type' => 'Photo', 'path' => $submission->photo]],
-                    array_map(fn ($path) => ['type' => 'Fichier projet', 'path' => $path], explode(',', (string) $submission->fichierProjet))
+                    [['type' => 'photo', 'path' => $submission->photo]],
+                    array_map(fn ($path) => ['type' => 'project', 'path' => $path], explode(',', (string) $submission->fichierProjet))
                 ));
 
                 return collect($files)->map(function (array $file) use ($submission, $storage) {
@@ -691,9 +704,11 @@ class AdminJuryController extends Controller
                         'Candidat' => $submission->nomPrenom,
                         'Email' => $submission->email,
                         'Projet' => $submission->titreProjet,
-                        'Type de fichier' => $file['type'],
+                        'Type de fichier' => $file['type'] === 'photo' ? 'Photo' : 'Fichier projet',
                         'Fichier' => basename($path),
                         'Présent' => $path !== '' && $storage->exists($path) ? 'Oui' : 'Non',
+                        'recovery_type' => $file['type'],
+                        'recovery_path' => $path,
                     ];
                 });
             })->all();

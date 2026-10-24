@@ -15,6 +15,8 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         ->defaults('synthesis', true)
         ->name('submission.synthesis');
     Route::get('/soumission/{soumission}', [AdminJuryController::class, 'submission'])->name('submission.show');
+    Route::post('/soumission/{soumission}/recovery', [AdminJuryController::class, 'sendFileRecoveryRequest'])
+        ->name('submission.recovery');
     Route::put('/soumission/{soumission}/statut', [AdminJuryController::class, 'updateSubmissionStatus'])
         ->name('submission.status');
     Route::post('/membres', [AdminJuryController::class, 'storeAdminUser'])->name('members.store');
