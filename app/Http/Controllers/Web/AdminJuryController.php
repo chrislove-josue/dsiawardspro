@@ -13,21 +13,21 @@ use App\Models\Parrainage;
 use App\Models\Programme;
 use App\Models\Soumission;
 use App\Models\SoumissionFileRecoveryRequest;
-use App\Models\SoumissionPrescreeningEvaluation;
-use App\Models\SoumissionEvaluation;
 use App\Models\User;
 use App\Models\vote;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class AdminJuryController extends Controller
 {
     private const ADMIN_PAGES = [
-        'candidatures-incompletes' => ['Candidatures incomplètes', 'soumissions'],
+        'candidatures-incompletes' => ['Candidatures incomplètes', 'incomplete-submissions'],
         'dsi-awards-dashboard' => ['Analyse DSI Awards', 'dashboard'],
-        'inventaires' => ['Inventaires des candidatures', 'soumissions'],
+        'inventaires' => ['Inventaires des candidatures', 'submission-inventory'],
         'listevote' => ['Liste des votes', 'votes'],
         'membres' => ['Membres et jurés', 'users'],
         'nominer' => ['Nominations', 'nominees'],
@@ -36,8 +36,8 @@ class AdminJuryController extends Controller
         'participants' => ['Participants', 'participants'],
         'programme' => ['Programmes', 'programmes'],
         'recuperation-fichiers' => ['Récupération des fichiers', 'recoveries'],
-        'soumissions-completes' => ['Candidatures complètes', 'soumissions'],
-        'soumissions-preselectionnees' => ['Candidatures présélectionnées', 'soumissions'],
+        'soumissions-completes' => ['Candidatures complètes', 'complete-submissions'],
+        'soumissions-preselectionnees' => ['Candidatures présélectionnées', 'preselected-submissions'],
         'page' => ['Administration', 'dashboard'],
     ];
 
@@ -59,7 +59,7 @@ class AdminJuryController extends Controller
         return $this->renderPage('Administration', 'dashboard', $this->dashboardStats());
     }
 
-    public function adminPage(string $page): View|RedirectResponse
+    public function adminPage(Request $request, string $page): View|RedirectResponse
     {
         $this->authorizeAdmin();
         abort_unless(isset(self::ADMIN_PAGES[$page]), 404);
@@ -70,7 +70,7 @@ class AdminJuryController extends Controller
 
         [$title, $resource] = self::ADMIN_PAGES[$page];
 
-        return $this->renderPage($title, $resource, $this->resourceRows($resource));
+        return $this->renderPage($title, $resource, $this->resourceRows($resource, $request));
     }
 
     public function submission(Soumission $soumission, bool $synthesis = false): View
@@ -141,6 +141,17 @@ class AdminJuryController extends Controller
         return back()->with('status', 'Évaluation enregistrée.');
     }
 
+    public function updateSubmissionStatus(Request $request, Soumission $soumission): RedirectResponse
+    {
+        $this->authorizeAdmin();
+        $validated = $request->validate([
+            'statut' => ['required', 'in:En attente,Validé,Refusé'],
+        ]);
+        $soumission->update($validated);
+
+        return back()->with('status', 'Statut de candidature mis à jour.');
+    }
+
     private function renderPage(string $title, string $resource, array $data): View
     {
         return view('admin.resources.index', [
@@ -166,7 +177,7 @@ class AdminJuryController extends Controller
         ];
     }
 
-    private function resourceRows(string $resource): array
+    private function resourceRows(string $resource, ?Request $request = null): array
     {
         return match ($resource) {
             'dashboard' => $this->dashboardStats(),
@@ -187,6 +198,10 @@ class AdminJuryController extends Controller
                 'Dossier' => route('admin.submission.show', $item),
                 'Synthèse' => route('admin.submission.synthesis', $item),
             ])->all(),
+            'incomplete-submissions' => $this->incompleteSubmissions($request),
+            'complete-submissions' => $this->completeSubmissions($request),
+            'preselected-submissions' => $this->preselectedSubmissions(),
+            'submission-inventory' => $this->submissionInventory(),
             'participants' => Assistant::latest()->limit(200)->get()->map(fn (Assistant $item) => [
                 'id' => $item->id,
                 'Nom' => $item->nom,
@@ -292,6 +307,145 @@ class AdminJuryController extends Controller
             ],
             default => [],
         };
+    }
+
+    private function incompleteSubmissions(?Request $request): array
+    {
+        $aboutis = $this->aboutisCategories();
+        $query = Soumission::query()
+            ->whereIn('categorie', $aboutis)
+            ->where(function ($query) {
+                $query->whereNull('lienSiteWeb')->orWhere('lienSiteWeb', '')
+                    ->orWhereNull('lienVideoDemo')->orWhere('lienVideoDemo', '');
+            });
+
+        if ($request?->filled('categorie')) {
+            $query->where('categorie', $request->input('categorie'));
+        }
+
+        return $this->submissionListRows($query->latest('id')->limit(200)->get());
+    }
+
+    private function completeSubmissions(?Request $request): array
+    {
+        $query = $this->requiredSubmissionFields(Soumission::query())
+            ->where(function ($query) {
+                $query->whereNotIn('categorie', $this->aboutisCategories())
+                    ->orWhere(function ($query) {
+                        $query->whereNotNull('lienSiteWeb')->where('lienSiteWeb', '<>')
+                            ->whereNotNull('lienVideoDemo')->where('lienVideoDemo', '<>');
+                    });
+            });
+
+        if ($request?->filled('categorie')) {
+            $query->where('categorie', $request->input('categorie'));
+        }
+        if ($request?->filled('statut')) {
+            $query->where('statut', $request->input('statut'));
+        }
+
+        $storage = Storage::disk('public');
+        $submissions = $query->latest('id')->get()->filter(function (Soumission $submission) use ($storage) {
+            $photo = $this->safeStoragePath($submission->photo);
+            $files = array_filter(array_map(
+                fn ($path) => $this->safeStoragePath($path),
+                explode(',', (string) $submission->fichierProjet)
+            ));
+
+            return $photo !== '' && $storage->exists($photo)
+                && count($files) > 0
+                && collect($files)->every(fn ($path) => $storage->exists($path));
+        })->take(200);
+
+        return $this->submissionListRows($submissions);
+    }
+
+    private function preselectedSubmissions(): array
+    {
+        return $this->submissionListRows(
+            Soumission::where('statut', 'Validé')->orderBy('categorie')->orderBy('nomPrenom')->limit(200)->get()
+        );
+    }
+
+    private function submissionInventory(): array
+    {
+        $storage = Storage::disk('public');
+
+        return $this->requiredSubmissionFields(Soumission::query())->latest('id')->limit(200)->get()
+            ->flatMap(function (Soumission $submission) use ($storage) {
+                $files = array_filter(array_merge(
+                    [['type' => 'Photo', 'path' => $submission->photo]],
+                    array_map(fn ($path) => ['type' => 'Fichier projet', 'path' => $path], explode(',', (string) $submission->fichierProjet))
+                ));
+
+                return collect($files)->map(function (array $file) use ($submission, $storage) {
+                    $path = $this->safeStoragePath($file['path']);
+
+                    return [
+                        'id' => $submission->id,
+                        'Candidat' => $submission->nomPrenom,
+                        'Email' => $submission->email,
+                        'Projet' => $submission->titreProjet,
+                        'Type de fichier' => $file['type'],
+                        'Fichier' => basename($path),
+                        'Présent' => $path !== '' && $storage->exists($path) ? 'Oui' : 'Non',
+                    ];
+                });
+            })->all();
+    }
+
+    private function submissionListRows(iterable $submissions): array
+    {
+        return collect($submissions)->map(fn (Soumission $item) => [
+            'id' => $item->id,
+            'Candidat' => $item->nomPrenom,
+            'Email' => $item->email,
+            'Catégorie' => $item->categorie,
+            'Projet' => $item->titreProjet,
+            'Statut' => $item->statut,
+            'Soumise le' => $item->created_at?->format('d/m/Y'),
+            'Dossier' => route('admin.submission.show', $item),
+            'Synthèse' => route('admin.submission.synthesis', $item),
+        ])->all();
+    }
+
+    private function requiredSubmissionFields(Builder $query): Builder
+    {
+        foreach ([
+            'nomPrenom', 'dateNaissance', 'sexe', 'etatCivil', 'nationalite', 'email',
+            'ville', 'pays', 'photo', 'secteur', 'profession', 'categorie', 'titreProjet',
+            'lieuProjet', 'dateDebut', 'dateFin', 'resultats', 'presentation', 'fichierProjet',
+        ] as $field) {
+            $query->whereNotNull($field)->where($field, '<>', '');
+        }
+
+        return $query;
+    }
+
+    private function aboutisCategories(): array
+    {
+        return [
+            'DSI Innovant',
+            'Administration Territoriale Intelligente',
+            'Cybersécurité des Territoires',
+            'Inclusion Numérique et Accès Équitable aux Services',
+            'ESN et Innovation Numérique pour les Communes et Collectivités',
+            'Leadership Féminin et Inclusion Numérique',
+            'Production de Contenu Numérique',
+        ];
+    }
+
+    private function safeStoragePath(?string $path): string
+    {
+        $normalized = ltrim(str_replace('\\', '/', trim((string) $path)), '/');
+        $segments = explode('/', $normalized);
+
+        return $normalized !== ''
+            && !in_array('..', $segments, true)
+            && !in_array('.', $segments, true)
+            && !str_contains($normalized, "\0")
+                ? $normalized
+                : '';
     }
 
     private function authorizeAdmin(): void

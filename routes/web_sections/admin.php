@@ -15,6 +15,8 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         ->defaults('synthesis', true)
         ->name('submission.synthesis');
     Route::get('/soumission/{soumission}', [AdminJuryController::class, 'submission'])->name('submission.show');
+    Route::put('/soumission/{soumission}/statut', [AdminJuryController::class, 'updateSubmissionStatus'])
+        ->name('submission.status');
     Route::get('/{page}', [AdminJuryController::class, 'adminPage'])->name('page');
 });
 
