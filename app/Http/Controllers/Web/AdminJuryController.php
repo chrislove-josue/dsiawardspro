@@ -3,6 +3,10 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Mail\CandidatureRejetee;
+use App\Mail\CandidatureSelectionnee;
+use App\Mail\KeynoteRejetee;
+use App\Mail\KeynoteSelectionnee;
 use App\Models\Assistant;
 use App\Models\CandidatureExpert;
 use App\Models\categorie;
@@ -19,6 +23,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -43,10 +49,10 @@ class AdminJuryController extends Controller
 
     private const JURY_PAGES = [
         'candidatures' => ['Candidatures d’experts', 'expert-applications'],
-        'experts-reserves' => ['Experts réservés', 'expert-applications'],
-        'experts-valides' => ['Experts validés', 'expert-applications'],
+        'experts-reserves' => ['Experts réservés', 'reserved-experts'],
+        'experts-valides' => ['Experts validés', 'valid-experts'],
         'keynotes' => ['Propositions de keynote', 'keynotes'],
-        'keynotes-valides' => ['Keynotes validées', 'keynotes'],
+        'keynotes-valides' => ['Keynotes validées', 'valid-keynotes'],
         'panels' => ['Panels', 'panels'],
         'parametre' => ['Paramètres du jury', 'jury-settings'],
         'page' => ['Espace jury', 'jury-dashboard'],
@@ -150,24 +156,46 @@ class AdminJuryController extends Controller
     {
         $this->authorizeJury();
         $validated = $request->validate([
-            'note_jury' => ['required', 'numeric', 'min:0', 'max:20'],
+            'note_jury' => ['required', 'integer', 'min:0', 'max:30'],
             'commentaire_jury' => ['nullable', 'string', 'max:5000'],
+            'statut' => ['nullable', 'in:selectionne,reserve,non_retenu'],
         ]);
+        $previousStatus = $candidature->statut;
         $candidature->update($validated);
+        $emailSent = true;
+        if (($validated['statut'] ?? null) !== null && $validated['statut'] !== $previousStatus) {
+            $emailSent = $this->notifyExpertDecision($candidature);
+        }
 
-        return back()->with('status', 'Évaluation enregistrée.');
+        return back()->with(
+            $emailSent ? 'status' : 'warning',
+            $emailSent
+                ? 'Évaluation enregistrée.'
+                : 'Évaluation enregistrée, mais la notification par e-mail n’a pas pu être envoyée.'
+        );
     }
 
     public function evaluateKeynote(Request $request, Keynote $keynote): RedirectResponse
     {
         $this->authorizeJury();
         $validated = $request->validate([
-            'note_jury' => ['required', 'numeric', 'min:0', 'max:20'],
+            'note_jury' => ['required', 'integer', 'min:0', 'max:20'],
             'commentaire_jury' => ['nullable', 'string', 'max:5000'],
+            'statut' => ['nullable', 'in:valide,rejete'],
         ]);
+        $previousStatus = $keynote->statut;
         $keynote->update($validated);
+        $emailSent = true;
+        if (($validated['statut'] ?? null) !== null && $validated['statut'] !== $previousStatus) {
+            $emailSent = $this->notifyKeynoteDecision($keynote);
+        }
 
-        return back()->with('status', 'Évaluation enregistrée.');
+        return back()->with(
+            $emailSent ? 'status' : 'warning',
+            $emailSent
+                ? 'Évaluation enregistrée.'
+                : 'Évaluation enregistrée, mais la notification par e-mail n’a pas pu être envoyée.'
+        );
     }
 
     public function updateSubmissionStatus(Request $request, Soumission $soumission): RedirectResponse
@@ -296,6 +324,8 @@ class AdminJuryController extends Controller
                     'Note jury' => $item->note_jury,
                     'Commentaire jury' => $item->commentaire_jury,
                 ])->all(),
+            'reserved-experts' => $this->expertRows('reserve'),
+            'valid-experts' => $this->expertRows('selectionne'),
             'keynotes' => Keynote::latest()->limit(200)->get()->map(fn (Keynote $item) => [
                 'id' => $item->id,
                 'Titre' => $item->titre,
@@ -307,6 +337,18 @@ class AdminJuryController extends Controller
                 'Note jury' => $item->note_jury,
                 'Commentaire jury' => $item->commentaire_jury,
             ])->all(),
+            'valid-keynotes' => Keynote::where('statut', 'valide')->latest()->limit(200)->get()
+                ->map(fn (Keynote $item) => [
+                    'id' => $item->id,
+                    'Titre' => $item->titre,
+                    'Intervenant' => $item->nom_intervenant,
+                    'Email' => $item->email,
+                    'Type' => $item->type,
+                    'Format' => $item->format,
+                    'Statut' => $item->statut,
+                    'Note jury' => $item->note_jury,
+                    'Commentaire jury' => $item->commentaire_jury,
+                ])->all(),
             'panels' => Panel::latest()->limit(200)->get()->map(fn (Panel $item) => [
                 'id' => $item->id,
                 'Titre' => $item->titre,
@@ -336,6 +378,79 @@ class AdminJuryController extends Controller
             ],
             default => [],
         };
+    }
+
+    private function expertRows(string $status): array
+    {
+        return CandidatureExpert::with('panel:id,titre')->where('statut', $status)
+            ->latest()->limit(200)->get()->map(fn (CandidatureExpert $item) => [
+                'id' => $item->id,
+                'Nom' => trim(($item->prenom ?? '') . ' ' . ($item->nom ?? '')),
+                'Email' => $item->email,
+                'Organisation' => $item->organisation,
+                'Expertise' => $item->domaine_expertise,
+                'Rôle souhaité' => $item->role_souhaite,
+                'Panel' => $item->panel?->titre,
+                'Statut' => $item->statut,
+                'Note jury' => $item->note_jury,
+                'Commentaire jury' => $item->commentaire_jury,
+            ])->all();
+    }
+
+    private function notifyExpertDecision(CandidatureExpert $candidature): bool
+    {
+        $data = [
+            'prenom' => $candidature->prenom,
+            'nom' => $candidature->nom,
+            'email' => $candidature->email,
+            'panel_titre' => $candidature->panel?->titre ?? 'Panel inconnu',
+            'panel_numero' => 1,
+            'role_souhaite' => $candidature->role_souhaite,
+        ];
+
+        try {
+            if ($candidature->statut === 'selectionne') {
+                Mail::to($candidature->email)->send(new CandidatureSelectionnee($data));
+            } elseif ($candidature->statut === 'non_retenu') {
+                Mail::to($candidature->email)->send(new CandidatureRejetee($data));
+            }
+        } catch (\Throwable $exception) {
+            Log::error('Échec de la notification de décision jury pour la candidature expert.', [
+                'candidature_id' => $candidature->id,
+                'error' => $exception->getMessage(),
+            ]);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private function notifyKeynoteDecision(Keynote $keynote): bool
+    {
+        $data = [
+            'titre' => $keynote->titre,
+            'type' => $keynote->type,
+            'organisateur' => $keynote->organisateur,
+            'nom_intervenant' => $keynote->nom_intervenant,
+        ];
+
+        try {
+            if ($keynote->statut === 'valide') {
+                Mail::to($keynote->email ?? 'contact@dsiawards.bj')->send(new KeynoteSelectionnee($data));
+            } elseif ($keynote->statut === 'rejete') {
+                Mail::to($keynote->email ?? 'contact@dsiawards.bj')->send(new KeynoteRejetee($data));
+            }
+        } catch (\Throwable $exception) {
+            Log::error('Échec de la notification de décision jury pour la keynote.', [
+                'keynote_id' => $keynote->id,
+                'error' => $exception->getMessage(),
+            ]);
+
+            return false;
+        }
+
+        return true;
     }
 
     private function incompleteSubmissions(?Request $request): array
