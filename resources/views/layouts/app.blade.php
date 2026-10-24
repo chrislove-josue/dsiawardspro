@@ -30,9 +30,9 @@
                         <a class="nav-expert" href="{{ route('public.appel.experts') }}">Appel à experts</a>
                         @auth
                             @if ((string) auth()->user()->role_id === '1')
-                                <a class="nav-account" href="{{ route('admin.categories.index') }}">Administration</a>
+                                <a class="nav-account" href="{{ route('admin.dashboard') }}">Administration</a>
                             @elseif ((string) auth()->user()->role_id === '3')
-                                <a class="nav-account" href="{{ route('public.panels') }}">Espace jury</a>
+                                <a class="nav-account" href="{{ route('jury.dashboard') }}">Espace jury</a>
                             @else
                                 <a class="nav-account" href="{{ route('participant.dashboard') }}">Mon espace</a>
                             @endif

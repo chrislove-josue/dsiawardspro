@@ -245,6 +245,21 @@ td { padding: 12px 10px; }
 .submission-text-block h3 { color: #315b55; font: 700 15px 'DM Sans', sans-serif; margin: 0 0 8px; }
 .submission-text-block p { color: #526b67; line-height: 1.7; margin: 0; white-space: pre-line; }
 .submission-external-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.admin-resource-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 24px; }
+.admin-resource-nav a { background: #fff; border: 1px solid #dce9e5; border-radius: 999px; color: #126b65; font-size: 12px; font-weight: 700; padding: 8px 12px; }
+.admin-resource-nav a:hover { background: #e8f4f1; }
+.admin-stat-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin: 22px 0; }
+.admin-stat-card { background: linear-gradient(135deg, #fff, #edf8f5); border: 1px solid #dcebe6; border-radius: 14px; box-shadow: 0 8px 20px #1746400b; display: grid; gap: 12px; padding: 20px; }
+.admin-stat-card span { color: #58716b; font-size: 13px; font-weight: 700; }
+.admin-stat-card strong { color: #087c73; font: 800 30px Raleway, sans-serif; }
+.admin-quick-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.jury-evaluation-form { display: grid; gap: 8px; min-width: 190px; }
+.jury-evaluation-form label { color: #526b67; display: grid; font-size: 11px; font-weight: 700; gap: 5px; }
+.jury-evaluation-form input, .jury-evaluation-form textarea { background: #fbfdfc; border: 1px solid #d7e4e0; border-radius: 7px; color: #183b37; padding: 8px; width: 100%; }
+.admin-detail-grid { display: grid; gap: 12px 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.admin-detail-grid > div { border-bottom: 1px solid #edf2f0; padding: 10px 0; }
+.admin-detail-grid dt { color: #687d78; font-size: 12px; font-weight: 700; }
+.admin-detail-grid dd { color: #183b37; font-size: 14px; margin: 6px 0 0; overflow-wrap: anywhere; white-space: pre-line; }
 
 @media (max-width: 760px) {
     .header-inner { min-height: 70px; padding: 8px 18px; }
@@ -278,6 +293,7 @@ td { padding: 12px 10px; }
     .submission-actions { align-items: stretch; flex-direction: column-reverse; }
     .submission-actions .button { width: 100%; }
     .submission-status-bar { align-items: flex-start; flex-direction: column; }
+    .admin-detail-grid { grid-template-columns: 1fr; }
     .hero { grid-template-columns: 1fr; padding: 48px 24px; }
     .public-hero { grid-template-columns: 1fr; padding: 42px 24px; }
     .public-hero-art { order: -1; }
