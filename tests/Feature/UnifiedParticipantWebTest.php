@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\SoumissionConfirmee;
 use App\Mail\CandidatureSelectionnee;
+use App\Mail\Validation as ParticipantValidation;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
@@ -293,6 +294,70 @@ class UnifiedParticipantWebTest extends TestCase
             ->get(route('admin.page', 'programme'))
             ->assertOk()
             ->assertSee('Cérémonie de remise');
+    }
+
+    public function test_admin_can_nominate_a_validated_submission_and_set_voting_dates(): void
+    {
+        $admin = $this->participant('admin-nomination@example.com');
+        $admin->update(['role_id' => '1']);
+        $category = \App\Models\categorie::create([
+            'nom' => 'Innovation',
+            'prix' => 0,
+            'statut' => 'Actif',
+        ]);
+        $submission = \App\Models\Soumission::create($this->submissionRecord($admin));
+        $submission->update(['statut' => 'Validé']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.nominees.store'), [
+                'soumission_id' => $submission->id,
+                'categorie_ids' => [$category->id],
+                'url_video' => 'https://example.com/demo',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('nominees', [
+            'soumission_id' => $submission->id,
+            'categorie_id' => $category->id,
+            'user_id' => $admin->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.vote-settings.update'), [
+                'date_debut' => '2026-06-01 09:00:00',
+                'date_fin' => '2026-07-30 18:00:00',
+                'statut' => 'Activé',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+        $this->assertDatabaseHas('parametre_votes', ['id' => 1, 'statut' => 'Activé']);
+    }
+
+    public function test_admin_decision_updates_participant_and_sends_notification(): void
+    {
+        Mail::fake();
+        $admin = $this->participant('admin-participants@example.com');
+        $admin->update(['role_id' => '1']);
+        $participant = $this->participant('approved-participant@example.com');
+        $assistant = \App\Models\Assistant::create([
+            'nom' => $participant->name,
+            'profil' => 'Participant',
+            'email' => $participant->email,
+            'telephone' => '90000000',
+            'edition' => '2026',
+            'formule' => 'Standard',
+            'statut' => 'En attente',
+            'user_id' => $participant->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.participants.decide', $assistant), ['decision' => 'Validé'])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('assistants', ['id' => $assistant->id, 'statut' => 'Validé']);
+        Mail::assertSent(ParticipantValidation::class, fn (ParticipantValidation $mail) => $mail->hasTo($participant->email));
     }
 
     public function test_jury_page_requires_jury_role(): void

@@ -98,7 +98,7 @@ class UnifiedWebAuthenticationTest extends TestCase
         $this->assertMatchesRegularExpression('/^\d{6}$/', $otp->code);
 
         $this->post(route('otp.verify'), ['code' => $otp->code])
-            ->assertRedirect(route('admin.categories.index'));
+            ->assertRedirect(route('admin.dashboard'));
 
         $this->assertAuthenticatedAs($user);
         $this->assertDatabaseMissing('user_otps', ['id' => $otp->id]);
