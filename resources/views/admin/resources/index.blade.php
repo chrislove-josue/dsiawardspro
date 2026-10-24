@@ -65,7 +65,8 @@
                     <a class="button button-primary" href="{{ route('jury.dashboard') }}">Jury</a>
                 </div>
             </div>
-        @elseif ($resource === 'users')
+        @else
+            @if ($resource === 'users')
             <div class="panel">
                 <h2>Créer un compte administrateur</h2>
                 <form method="POST" action="{{ route('admin.members.store') }}" class="admin-create-form">
@@ -76,7 +77,7 @@
                     <button class="button button-primary" type="submit">Créer le compte</button>
                 </form>
             </div>
-        @elseif ($resource === 'programmes')
+            @elseif ($resource === 'programmes')
             <div class="panel">
                 <h2>Nouveau programme</h2>
                 <form method="POST" action="{{ route('admin.programmes.store') }}" class="admin-create-form">
@@ -96,7 +97,7 @@
                     <button class="button button-primary" type="submit">Enregistrer le programme</button>
                 </form>
             </div>
-        @elseif ($resource === 'nominees')
+            @elseif ($resource === 'nominees')
             <div class="panel">
                 <h2>Créer une nomination</h2>
                 <form method="POST" action="{{ route('admin.nominees.store') }}" class="admin-create-form">
@@ -120,7 +121,7 @@
                     <button class="button button-primary" type="submit">Créer la nomination</button>
                 </form>
             </div>
-        @elseif ($resource === 'vote-settings')
+            @elseif ($resource === 'vote-settings')
             <div class="panel">
                 <h2>Configurer la période de vote</h2>
                 <form method="POST" action="{{ route('admin.vote-settings.update') }}" class="admin-create-form">
@@ -137,7 +138,8 @@
                     <button class="button button-primary" type="submit">Enregistrer les paramètres</button>
                 </form>
             </div>
-        @elseif ($resource === 'jury-settings')
+            @endif
+        @if ($resource === 'jury-settings')
             <div class="panel">
                 @foreach ($data as $label => $value)
                     <p><strong>{{ $label }} :</strong> {{ $value }}</p>
@@ -270,6 +272,7 @@
                     </table>
                 </div>
             </div>
+        @endif
         @endif
     </section>
 @endsection

@@ -80,6 +80,13 @@ class UnifiedParticipantWebTest extends TestCase
         Schema::create('programmes', function (Blueprint $table) {
             $table->id();
             $table->string('title');
+            $table->string('periode')->nullable();
+            $table->string('statut')->nullable();
+            $table->decimal('prix_solo')->nullable();
+            $table->decimal('prix_couple')->nullable();
+            $table->text('detail')->nullable();
+            $table->string('afficher_sur')->nullable();
+            $table->foreignId('user_id')->nullable();
             $table->timestamps();
         });
         Schema::create('assistants', function (Blueprint $table) {
@@ -131,6 +138,32 @@ class UnifiedParticipantWebTest extends TestCase
             $table->string('statut')->nullable();
             $table->decimal('note_jury')->nullable();
             $table->text('commentaire_jury')->nullable();
+            $table->timestamps();
+        });
+        Schema::create('nominees', function (Blueprint $table) {
+            $table->id();
+            $table->string('code')->nullable();
+            $table->foreignId('soumission_id');
+            $table->foreignId('categorie_id');
+            $table->string('url_video')->nullable();
+            $table->foreignId('user_id')->nullable();
+            $table->integer('nombre_vote')->default(0);
+            $table->timestamps();
+        });
+        Schema::create('votes', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('nominee_id')->nullable();
+            $table->string('type')->nullable();
+            $table->integer('nombre')->nullable();
+            $table->string('statut')->nullable();
+            $table->decimal('montant')->nullable();
+            $table->timestamps();
+        });
+        Schema::create('parametre_votes', function (Blueprint $table) {
+            $table->id();
+            $table->dateTime('date_debut')->nullable();
+            $table->dateTime('date_fin')->nullable();
+            $table->string('statut')->nullable();
             $table->timestamps();
         });
     }
@@ -219,6 +252,11 @@ class UnifiedParticipantWebTest extends TestCase
         $submission = \App\Models\Soumission::create($this->submissionRecord($admin));
 
         $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Tableau de bord');
+
+        $this->actingAs($admin)
             ->get(route('admin.page', 'membres'))
             ->assertOk()
             ->assertSee('Membres et jurés')
@@ -230,6 +268,31 @@ class UnifiedParticipantWebTest extends TestCase
             ->assertSessionHas('status');
 
         $this->assertDatabaseHas('soumissions', ['id' => $submission->id, 'statut' => 'Validé']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.members.store'), [
+                'name' => 'New Admin',
+                'email' => 'new-admin@example.com',
+                'password' => 'secure-pass-123',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+        $this->assertDatabaseHas('users', ['name' => 'New Admin', 'email' => 'new-admin@example.com', 'role_id' => '1']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.programmes.store'), [
+                'title' => 'Cérémonie de remise',
+                'periode' => '30 juillet 2026',
+                'statut' => 'A venir',
+                'prix_solo' => 10000,
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+        $this->assertDatabaseHas('programmes', ['title' => 'Cérémonie de remise', 'user_id' => $admin->id]);
+        $this->actingAs($admin)
+            ->get(route('admin.page', 'programme'))
+            ->assertOk()
+            ->assertSee('Cérémonie de remise');
     }
 
     public function test_jury_page_requires_jury_role(): void
