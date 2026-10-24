@@ -338,6 +338,11 @@ class UnifiedParticipantWebTest extends TestCase
             ->assertDontSee('nomPrenom');
 
         $this->actingAs($admin)
+            ->get(route('admin.submission.files.show', ['soumission' => $submission, 'fileIndex' => 0]))
+            ->assertOk()
+            ->assertSee('PDF');
+
+        $this->actingAs($admin)
             ->put(route('admin.submission.prescreening', $submission), [
                 'criteria_reviews' => [
                     'innovation' => ['assessment' => 'Conforme', 'comment' => 'Approche différenciante'],
