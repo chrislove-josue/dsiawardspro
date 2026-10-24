@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#087c73">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="admin-app">
+<body class="admin-app {{ request()->routeIs('admin.submission.show', 'admin.submission.synthesis') ? 'admin-submission-app' : '' }}">
     <header class="admin-topbar">
         <button class="admin-menu-toggle" type="button" aria-label="Ouvrir le menu d’administration" aria-expanded="false" aria-controls="admin-sidebar" data-admin-menu-toggle>
             <span></span><span></span><span></span>
@@ -42,7 +42,7 @@
             ['Membres', route('admin.page', 'membres'), request()->is('admin/membres')],
             ['Parametre', route('admin.page', 'parametre'), request()->is('admin/parametre')],
             ['Soumissions incomplètes', route('admin.page', 'candidatures-incompletes'), request()->is('admin/candidatures-incompletes')],
-            ['Soumissions complètes', route('admin.page', 'soumissions-completes'), request()->is('admin/soumissions-completes')],
+            ['Soumissions complètes', route('admin.page', 'soumissions-completes'), request()->is('admin/soumissions-completes') || request()->is('admin/soumission/*')],
             ['Inventaires', route('admin.page', 'inventaires'), request()->is('admin/inventaires')],
             ['Récupération de fichiers', route('admin.page', 'recuperation-fichiers'), request()->is('admin/recuperation-fichiers')],
             ['Évaluation', route('admin.page', 'soumissions-preselectionnees'), request()->is('admin/soumissions-preselectionnees')],

@@ -23,13 +23,6 @@
             'Secteur' => $submission->secteur,
             'Profession' => $submission->profession,
         ];
-        $projectDetails = [
-            'Catégorie' => $submission->categorie,
-            'Titre du projet' => $submission->titreProjet,
-            'Lieu du projet' => $submission->lieuProjet,
-            'Date de début' => $submission->dateDebut,
-            'Date de fin' => $submission->dateFin,
-        ];
         $projectSections = [
             'Présentation du projet' => $submission->presentation,
             'Impact' => $submission->impact,
