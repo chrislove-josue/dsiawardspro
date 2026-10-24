@@ -112,6 +112,9 @@ class UnifiedPublicPagesTest extends TestCase
             ->assertSee('Découvrez nos lauréats de l’édition précédente')
             ->assertSee('Questions fréquentes')
             ->assertSee('Quels sont les frais de dossier ?')
+            ->assertSee('data-hero-carousel')
+            ->assertSee('data-video-dialog')
+            ->assertSee('data-flip-card')
             ->assertSee('dsi-awards5.PNG')
             ->assertSee('videos/dsi-awards-2026.mp4');
     }

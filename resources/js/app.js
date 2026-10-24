@@ -133,6 +133,12 @@ if (videoDialog && videoPlayer) {
         videoPlayer.pause();
         videoPlayer.currentTime = 0;
     });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && videoDialog.open) {
+            videoDialog.close();
+        }
+    });
 }
 
 document.querySelectorAll('[data-flip-card]').forEach((card) => {
