@@ -1032,6 +1032,49 @@ td { padding: 12px 10px; }
 .admin-status-badge.is-rejected { background: #fff0ed; color: #9f3022; }
 .admin-dashboard-empty { color: #687d78 !important; padding: 30px !important; text-align: center; }
 .admin-dashboard-pagination { border-top: 1px solid #edf2f0; padding: 14px 20px; }
+.admin-pagination {
+    align-items: center;
+    color: #60756f;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    justify-content: space-between;
+}
+.admin-pagination-summary { font-size: 12px; margin: 0; }
+.admin-pagination-links {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.admin-pagination-page,
+.admin-pagination-control,
+.admin-pagination-ellipsis {
+    align-items: center;
+    border: 1px solid #dce7e3;
+    border-radius: 8px;
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 700;
+    justify-content: center;
+    min-height: 36px;
+    min-width: 36px;
+    padding: 0 10px;
+}
+.admin-pagination-page,
+.admin-pagination-control { background: #fff; color: #34534d; }
+.admin-pagination-page:hover,
+.admin-pagination-control:not(.is-disabled):hover { background: #eff8f5; border-color: #a9d4c9; color: #087c73; }
+.admin-pagination-page.is-current { background: #087c73; border-color: #087c73; color: #fff; }
+.admin-pagination-ellipsis { border-color: transparent; min-width: 20px; padding: 0; }
+.admin-pagination-control.is-disabled { background: #f5f8f7; color: #a1b0ac; }
+.admin-theme-dark .admin-pagination { color: #b0c2bd; }
+.admin-theme-dark .admin-pagination-page,
+.admin-theme-dark .admin-pagination-control { background: #172624; border-color: #35504b; color: #d4e3df; }
+.admin-theme-dark .admin-pagination-page:hover,
+.admin-theme-dark .admin-pagination-control:not(.is-disabled):hover { background: #203b36; color: #9be5d8; }
+.admin-theme-dark .admin-pagination-page.is-current { background: #087c73; border-color: #087c73; color: #fff; }
+.admin-theme-dark .admin-pagination-control.is-disabled { background: #14211f; color: #718680; }
 .admin-list-search {
     align-items: center;
     border-bottom: 1px solid #edf2f0;

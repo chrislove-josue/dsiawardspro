@@ -83,7 +83,9 @@
                 </table>
             </div>
             @if ($categories->hasPages())
-                <div class="admin-dashboard-pagination">{{ $categories->links() }}</div>
+                <div class="admin-dashboard-pagination">
+                    @include('admin.partials.pagination', ['paginator' => $categories])
+                </div>
             @endif
         </div>
     </section>
