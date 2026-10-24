@@ -68,37 +68,12 @@ class AdminJuryController extends Controller
     {
         $this->authorizeAdmin();
 
-        $validated = $request->validate([
-            'search' => ['nullable', 'string', 'max:150'],
-            'category' => ['nullable', 'string', 'max:255'],
-        ]);
-        $search = trim($validated['search'] ?? '');
-        $category = trim($validated['category'] ?? '');
-
-        $submissions = Soumission::query()
-            ->when($category !== '', fn (Builder $query) => $query->where('categorie', $category))
-            ->when($search !== '', fn (Builder $query) => $query->where(function (Builder $query) use ($search) {
-                $query->where('nomPrenom', 'like', '%' . $search . '%')
-                    ->orWhere('email', 'like', '%' . $search . '%');
-            }))
-            ->latest('id')
-            ->paginate(15)
-            ->withQueryString();
-
-        return $this->renderPage('Administration', 'dashboard', $this->dashboardStats(), [
-            'submissionCount' => Soumission::count(),
-            'validatedCount' => Soumission::where('statut', 'Validé')->count(),
-            'rejectedCount' => Soumission::whereIn('statut', ['Refusé', 'Rejeté'])->count(),
-            'submissionCategories' => Soumission::query()
-                ->whereNotNull('categorie')
-                ->where('categorie', '!=', '')
-                ->distinct()
-                ->orderBy('categorie')
-                ->pluck('categorie'),
-            'dashboardSubmissions' => $submissions,
-            'selectedCategory' => $category,
-            'submissionSearch' => $search,
-        ]);
+        return $this->renderPage(
+            'Administration',
+            'dashboard',
+            $this->dashboardStats(),
+            $this->dashboardViewData($request)
+        );
     }
 
     public function adminPage(Request $request, string $page): View|RedirectResponse
@@ -112,7 +87,12 @@ class AdminJuryController extends Controller
 
         [$title, $resource] = self::ADMIN_PAGES[$page];
 
-        return $this->renderPage($title, $resource, $this->resourceRows($resource, $request));
+        return $this->renderPage(
+            $title,
+            $resource,
+            $this->resourceRows($resource, $request),
+            $resource === 'dashboard' ? $this->dashboardViewData($request) : []
+        );
     }
 
     public function adminSynthesis(Request $request, string $page): View
@@ -435,6 +415,41 @@ class AdminJuryController extends Controller
             'Votes' => vote::count(),
             'Panels' => Panel::count(),
             'Keynotes' => Keynote::count(),
+        ];
+    }
+
+    private function dashboardViewData(Request $request): array
+    {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:150'],
+            'category' => ['nullable', 'string', 'max:255'],
+        ]);
+        $search = trim($validated['search'] ?? '');
+        $category = trim($validated['category'] ?? '');
+
+        $submissions = Soumission::query()
+            ->when($category !== '', fn (Builder $query) => $query->where('categorie', $category))
+            ->when($search !== '', fn (Builder $query) => $query->where(function (Builder $query) use ($search) {
+                $query->where('nomPrenom', 'like', '%' . $search . '%')
+                    ->orWhere('email', 'like', '%' . $search . '%');
+            }))
+            ->latest('id')
+            ->paginate(15)
+            ->withQueryString();
+
+        return [
+            'submissionCount' => Soumission::count(),
+            'validatedCount' => Soumission::where('statut', 'Validé')->count(),
+            'rejectedCount' => Soumission::whereIn('statut', ['Refusé', 'Rejeté'])->count(),
+            'submissionCategories' => Soumission::query()
+                ->whereNotNull('categorie')
+                ->where('categorie', '!=', '')
+                ->distinct()
+                ->orderBy('categorie')
+                ->pluck('categorie'),
+            'dashboardSubmissions' => $submissions,
+            'selectedCategory' => $category,
+            'submissionSearch' => $search,
         ];
     }
 
