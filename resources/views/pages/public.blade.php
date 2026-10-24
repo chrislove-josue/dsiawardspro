@@ -25,7 +25,7 @@
                 @elseif ($slug === 'contact')
                     <a class="button button-primary" href="#message">Envoyer un message</a>
                 @elseif ($slug === 'categories')
-                    <a class="button button-primary" href="{{ route('public.soumissionner') }}">Soumettre une candidature</a>
+                    <a class="button button-primary" href="{{ route('participant.submission.create') }}">Soumettre une candidature</a>
                 @endif
             </div>
         </div>
@@ -341,7 +341,7 @@
                 <p class="muted">L’accès aux dossiers est réservé à leur propriétaire.</p>
                 <div class="hero-actions">
                     <a class="button button-primary" href="{{ route('login') }}">Connexion</a>
-                    <a class="button button-outline" href="{{ route('public.soumissionner') }}">Soumettre une candidature</a>
+                    <a class="button button-outline" href="{{ route('participant.submission.create') }}">Soumettre une candidature</a>
                 </div>
             </div>
         @else

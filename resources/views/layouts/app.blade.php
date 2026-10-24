@@ -94,7 +94,7 @@
             <div class="footer-links">
                 <h2>Liens utiles</h2>
                 <a href="{{ route('public.participer') }}">Participer</a>
-                <a href="{{ route('public.soumissionner') }}">Soumissionner</a>
+                <a href="{{ route('participant.submission.create') }}">Soumissionner</a>
                 <a href="{{ route('public.partenaire') }}">Partenaires</a>
                 <a href="{{ route('public.appel.experts') }}">Appel à experts</a>
                 <a href="{{ route('public.contact') }}">Contact</a>
