@@ -141,7 +141,9 @@ class PublicSiteController extends Controller
         }
 
         if ($slug === 'vote') {
-            $data['nominees'] = Nominee::with('categorie')->orderBy('nom')->get();
+            $data['nominees'] = Nominee::with(['soumission', 'categorie'])
+                ->orderBy('code')
+                ->get();
         }
 
         return view('pages.public', $data);

@@ -245,12 +245,13 @@
             <div class="public-grid">
                 @forelse ($nominees as $nominee)
                     <article class="public-card nominee-card">
-                        @if ($nominee->photo)
-                            <img src="{{ asset('storage/' . $nominee->photo) }}" alt="{{ $nominee->nom }}">
+                        @if ($nominee->soumission?->photo)
+                            <img src="{{ asset('storage/' . $nominee->soumission->photo) }}" alt="{{ $nominee->soumission->nomPrenom }}">
                         @endif
                         <span class="eyebrow">{{ $nominee->categorie->nom ?? 'Candidat' }}</span>
-                        <h3>{{ $nominee->nom }}</h3>
-                        @if ($nominee->description)<p>{{ $nominee->description }}</p>@endif
+                        <h3>{{ $nominee->soumission?->nomPrenom ?? 'Candidat' }}</h3>
+                        @if ($nominee->soumission?->titreProjet)<p>{{ $nominee->soumission->titreProjet }}</p>@endif
+                        <p class="muted">Code : {{ $nominee->code }} · {{ number_format((int) $nominee->nombre_vote) }} votes</p>
                     </article>
                 @empty
                     <div class="empty-state panel">Aucun candidat n’est publié pour le moment.</div>
