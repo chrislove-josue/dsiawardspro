@@ -43,7 +43,7 @@ class AdminJuryController extends Controller
         'dsi-awards-dashboard' => ['Analyse DSI Awards', 'dashboard'],
         'inventaires' => ['Inventaire des candidatures', 'submission-inventory'],
         'listevote' => ['Liste des votes', 'votes'],
-        'membres' => ['Les utilisateurs', 'users'],
+        'membres' => ['Membres et jurés', 'users'],
         'nominer' => ['Liste nominés', 'nominees'],
         'parametre' => ['Paramétrage des votes', 'vote-settings'],
         'parrainage' => ['Demandes de parrainage', 'parrainages'],
