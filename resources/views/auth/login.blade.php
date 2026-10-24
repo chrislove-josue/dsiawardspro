@@ -1,0 +1,35 @@
+@extends('layouts.app')
+
+@section('title', 'Connexion · DSI Awards')
+
+@section('content')
+    <section class="auth-shell">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <img src="{{ asset('DSI_awardLogo.png') }}" alt="DSI Awards">
+            </div>
+            <span class="eyebrow">Espace participant</span>
+            <h1>Connexion</h1>
+            <p class="muted">Entrez vos identifiants pour recevoir votre code de vérification.</p>
+
+            @if ($errors->any())
+                <div class="flash flash-error" role="alert">{{ $errors->first() }}</div>
+            @endif
+
+            <form method="POST" action="{{ route('login.submit') }}" class="form-stack">
+                @csrf
+                <label for="email">Adresse email</label>
+                <input id="email" name="email" type="email" autocomplete="username"
+                       value="{{ old('email') }}" placeholder="votre@email.com" required autofocus>
+
+                <label for="password">Mot de passe</label>
+                <input id="password" name="password" type="password" autocomplete="current-password"
+                       placeholder="Votre mot de passe" required>
+
+                <button class="button button-primary button-full" type="submit">Se connecter</button>
+            </form>
+
+            <p class="auth-footnote">Pas encore de compte ? <a href="{{ route('register') }}">S’inscrire</a></p>
+        </div>
+    </section>
+@endsection
