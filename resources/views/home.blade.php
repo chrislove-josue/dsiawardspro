@@ -100,27 +100,33 @@
             </div>
         </section>
 
-        <section class="home-application-section">
-            <div>
-                <span class="eyebrow">Candidature</span>
+        <section class="home-application-section" data-reveal>
+            <div class="home-application-content">
+                <span class="home-application-badge">Candidature</span>
                 <h2>Soumettez votre candidature</h2>
-                <p>La soumission de candidature est gratuite pour la 6ème édition des DSI Awards 2026. Participez à l’excellence numérique au Bénin.</p>
-                <ol>
-                    <li><strong>Choisissez votre catégorie</strong><span>Sélectionnez parmi les 11 catégories disponibles</span></li>
-                    <li><strong>Remplissez le formulaire</strong><span>Complétez les informations sur votre projet</span></li>
-                    <li><strong>Soumettez votre dossier</strong><span>Envoyez votre candidature avant la date limite</span></li>
+                <p class="home-application-intro">La soumission de candidature est gratuite pour la 6ème édition des <strong>DSI Awards 2026</strong>. Participez à l’excellence numérique au Bénin.</p>
+                <ol class="home-application-steps">
+                    <li><span class="home-application-step-number">1</span><div><strong>Choisissez votre catégorie</strong><span>Sélectionnez parmi les 11 catégories disponibles</span></div></li>
+                    <li><span class="home-application-step-number">2</span><div><strong>Remplissez le formulaire</strong><span>Complétez les informations sur votre projet</span></div></li>
+                    <li><span class="home-application-step-number">3</span><div><strong>Soumettez votre dossier</strong><span>Envoyez votre candidature avant la date limite</span></div></li>
                 </ol>
-                <a class="button button-primary" href="{{ route('public.candidature') }}">Comment candidater ?</a>
+                <div class="home-application-actions">
+                    <a class="button button-gold" href="{{ route('participant.submission.create') }}">Candidater en ligne</a>
+                    <a class="button home-application-download" href="{{ asset('documents/Dossier de candidature 2026.pdf') }}" target="_blank" rel="noopener noreferrer" download>Télécharger le dossier</a>
+                </div>
             </div>
-            <aside>
-                <span class="eyebrow">Pourquoi candidater ?</span>
-                <h3>Rejoignez les leaders de l’innovation numérique</h3>
+            <aside class="home-application-benefits">
+                <div class="home-application-benefits-heading">
+                    <h3>Pourquoi candidater ?</h3>
+                    <span aria-hidden="true"></span>
+                    <p>Rejoignez les leaders de l’innovation numérique</p>
+                </div>
                 <ul>
-                    <li>Valoriser son expertise et ses réalisations</li>
-                    <li>Bénéficier d’une visibilité auprès des décideurs et des médias</li>
-                    <li>Partager son expérience avec l’écosystème numérique</li>
-                    <li>Rejoindre une communauté d’acteurs engagés dans l’innovation</li>
-                    <li>Concourir pour une distinction de référence au Bénin</li>
+                    <li><span aria-hidden="true">✓</span>Valoriser son expertise et ses réalisations</li>
+                    <li><span aria-hidden="true">✓</span>Bénéficier d’une visibilité auprès des décideurs et des médias</li>
+                    <li><span aria-hidden="true">✓</span>Partager son expérience avec l’écosystème numérique</li>
+                    <li><span aria-hidden="true">✓</span>Rejoindre une communauté d’acteurs engagés dans l’innovation</li>
+                    <li><span aria-hidden="true">✓</span>Concourir pour une distinction de référence au Bénin</li>
                 </ul>
             </aside>
         </section>

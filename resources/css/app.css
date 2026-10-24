@@ -141,6 +141,25 @@ td { padding: 12px 10px; }
 .public-hero h1 { font-size: clamp(38px, 5vw, 62px); }
 .public-hero p, .public-content > p { color: #526b67; font-size: 17px; line-height: 1.8; }
 .public-hero-art img { border-radius: 24px; box-shadow: 0 24px 70px #17464025; display: block; max-height: 350px; object-fit: cover; width: 100%; }
+.public-hero-image {
+    background-color: #063c38;
+    background-image:
+        linear-gradient(90deg, rgb(3 39 36 / 82%), rgb(3 39 36 / 32%)),
+        radial-gradient(ellipse at 20% 30%, rgb(13 116 102 / 70%), transparent 60%),
+        var(--public-hero-image);
+    background-position: center;
+    background-size: cover;
+    color: white;
+    display: flex;
+    justify-content: center;
+    min-height: min(82vh, 820px);
+    padding: 100px 24px;
+    text-align: center;
+}
+.public-hero-image .public-hero-copy { max-width: 1000px; }
+.public-hero-image .eyebrow { background: rgb(255 255 255 / 16%); border: 1px solid rgb(255 255 255 / 24%); border-radius: 999px; color: white; display: inline-flex; margin-bottom: 16px; padding: 8px 15px; }
+.public-hero-image h1 { color: white; font-size: clamp(40px, 6vw, 70px); }
+.public-hero-image p { color: rgb(255 255 255 / 90%); font-size: clamp(17px, 2vw, 21px); margin: 16px auto 0; max-width: 850px; }
 .public-content { margin: 0 auto; max-width: 1180px; padding: 60px 24px 84px; }
 .section-heading { margin: 0 auto 28px; max-width: 760px; text-align: center; }
 .section-heading h2 { font-size: clamp(28px, 3.5vw, 42px); }
@@ -281,16 +300,66 @@ td { padding: 12px 10px; }
 .official-cta { display: flex; justify-content: center; margin-top: 30px; }
 .home-expert-call { align-items: center; background: white; border: 1px solid #e4ece9; border-radius: 30px; box-shadow: 0 18px 54px #1746400a; display: grid; gap: 42px; grid-template-columns: .8fr 1.2fr; margin: 70px 0; overflow: hidden; padding: 28px; }
 .home-expert-call > img { border-radius: 22px; height: 330px; object-fit: cover; width: 100%; }
-.home-application-section { background: linear-gradient(135deg, #eaf5f2, #f8fbfa 56%, #f6f0dd); border: 1px solid #e1ece8; border-radius: 30px; display: grid; gap: 32px; grid-template-columns: 1.1fr .9fr; margin: 70px 0; padding: clamp(26px, 5vw, 48px); }
-.home-application-section ol { display: grid; gap: 14px; list-style: none; margin: 24px 0; padding: 0; }
-.home-application-section ol li { background: #ffffffd9; border: 1px solid #e2ece8; border-radius: 12px; display: grid; gap: 4px; padding: 14px 18px; }
-.home-application-section ol strong { color: #163f3b; }
-.home-application-section ol span { color: #617672; font-size: 13px; }
-.home-application-section aside { background: #ffffffb8; border: 1px solid #ffffff; border-radius: 20px; padding: 26px; }
-.home-application-section aside h3 { color: #163f3b; font: 700 23px Raleway, sans-serif; }
-.home-application-section aside ul { display: grid; gap: 12px; list-style: none; margin: 22px 0 0; padding: 0; }
-.home-application-section aside li { color: #405d57; line-height: 1.55; padding-left: 24px; position: relative; }
-.home-application-section aside li::before { color: #0b8c7f; content: "✓"; font-weight: 900; left: 0; position: absolute; }
+.home-application-section {
+    background:
+        radial-gradient(circle at 92% 8%, rgb(89 224 204 / 18%), transparent 32%),
+        linear-gradient(135deg, #087c73, #07534f 72%, #063e3b);
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 30px;
+    box-shadow: 0 28px 70px rgb(4 54 49 / 24%);
+    color: white;
+    display: grid;
+    gap: 48px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .92fr);
+    isolation: isolate;
+    margin: 70px 0;
+    overflow: hidden;
+    padding: clamp(28px, 5vw, 64px);
+    position: relative;
+}
+.home-application-section::before {
+    animation: application-shine 6s linear infinite;
+    background: linear-gradient(110deg, transparent 8%, #32c4b3 34%, #f1cf70 52%, transparent 78%);
+    background-size: 220% 100%;
+    border-radius: inherit;
+    content: "";
+    inset: 0;
+    padding: 1px;
+    pointer-events: none;
+    position: absolute;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    z-index: -1;
+}
+.home-application-section::after { background: radial-gradient(circle, rgb(255 255 255 / 14%), transparent 68%); content: ""; height: 360px; pointer-events: none; position: absolute; right: -160px; top: -190px; width: 420px; z-index: -1; }
+.home-application-content, .home-application-benefits { position: relative; z-index: 1; }
+.home-application-badge { backdrop-filter: blur(12px); background: rgb(255 255 255 / 15%); border: 1px solid rgb(255 255 255 / 28%); border-radius: 999px; color: white; display: inline-flex; font-size: 12px; font-weight: 800; letter-spacing: .16em; padding: 9px 15px; text-transform: uppercase; }
+.home-application-section h2 { color: white; font-size: clamp(34px, 4vw, 52px); line-height: 1.1; margin: 22px 0 14px; }
+.home-application-intro { color: rgb(255 255 255 / 88%); font-size: 17px; line-height: 1.75; margin: 0; max-width: 610px; }
+.home-application-intro strong { color: white; }
+.home-application-steps { display: grid; gap: 20px; list-style: none; margin: 30px 0 0; padding: 0; }
+.home-application-steps li { align-items: flex-start; display: flex; gap: 15px; }
+.home-application-step-number { align-items: center; background: white; border-radius: 50%; box-shadow: 0 8px 22px rgb(0 0 0 / 18%); color: #087c73; display: inline-flex; flex: 0 0 44px; font: 800 18px Raleway, sans-serif; height: 44px; justify-content: center; transition: transform .2s; }
+.home-application-steps li:hover .home-application-step-number { transform: scale(1.08); }
+.home-application-steps li div { display: grid; gap: 4px; padding-top: 2px; }
+.home-application-steps strong { color: white; font-size: 17px; }
+.home-application-steps li div span { color: rgb(255 255 255 / 78%); font-size: 14px; line-height: 1.5; }
+.home-application-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.home-application-actions .button { border-radius: 999px; min-height: 52px; padding: 13px 22px; }
+.home-application-download { backdrop-filter: blur(10px); background: rgb(255 255 255 / 10%); border: 1px solid rgb(255 255 255 / 48%); color: white; }
+.home-application-download:hover { background: rgb(255 255 255 / 20%); }
+.home-application-benefits { align-self: center; backdrop-filter: blur(14px); background: rgb(255 255 255 / 13%); border: 1px solid rgb(255 255 255 / 28%); border-radius: 26px; box-shadow: 0 22px 60px rgb(0 0 0 / 14%); padding: clamp(24px, 3vw, 38px); }
+.home-application-benefits-heading { margin-bottom: 24px; text-align: center; }
+.home-application-benefits-heading h3 { color: white; font: 800 26px Raleway, sans-serif; margin: 0 0 12px; }
+.home-application-benefits-heading > span { background: #eab308; border-radius: 999px; display: block; height: 4px; margin: 0 auto 12px; width: 48px; }
+.home-application-benefits-heading p { color: rgb(255 255 255 / 85%); font-size: 14px; margin: 0; }
+.home-application-benefits ul { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
+.home-application-benefits li { align-items: center; backdrop-filter: blur(8px); background: rgb(255 255 255 / 9%); border: 1px solid rgb(255 255 255 / 10%); border-radius: 15px; color: white; display: flex; font-size: 14px; font-weight: 700; gap: 13px; line-height: 1.5; padding: 13px; transition: background .2s; }
+.home-application-benefits li:hover { background: rgb(255 255 255 / 17%); }
+.home-application-benefits li > span { align-items: center; background: linear-gradient(135deg, #36b8a8, #087c73); border-radius: 50%; box-shadow: 0 5px 14px rgb(0 0 0 / 20%); color: white; display: inline-flex; flex: 0 0 36px; font-weight: 900; height: 36px; justify-content: center; }
+@keyframes application-shine { from { background-position: 100% 0; } to { background-position: -120% 0; } }
 .home-laureate-grid { display: grid; gap: 18px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .home-laureate-card > img { display: block; height: 230px; object-fit: cover; width: 100%; }
 .home-laureate-card > div { padding: 16px; }
