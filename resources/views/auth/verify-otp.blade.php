@@ -10,7 +10,15 @@
             </div>
             <span class="eyebrow">Vérification de sécurité</span>
             <h1>Vérifiez votre connexion</h1>
-            <p class="muted">Un code à six chiffres a été envoyé à <strong>{{ $email }}</strong>.</p>
+            @if ($localOtpCode)
+                <p class="muted">Le code de vérification est destiné à <strong>{{ $email }}</strong>.</p>
+                <div class="flash flash-error" role="status">
+                    E-mail non envoyé : le serveur SMTP est inaccessible. Code de développement local :
+                    <strong>{{ $localOtpCode }}</strong>
+                </div>
+            @else
+                <p class="muted">Un code à six chiffres a été envoyé à <strong>{{ $email }}</strong>.</p>
+            @endif
 
             @if ($errors->any())
                 <div class="flash flash-error" role="alert">{{ $errors->first() }}</div>

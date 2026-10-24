@@ -71,14 +71,23 @@ class AuthController extends Controller
                 'exception' => $exception,
             ]);
 
-            return back()->withInput($request->only('email'))
-                ->withErrors(['email' => 'Impossible d’envoyer le code OTP. Veuillez réessayer plus tard.']);
+            if (! app()->environment('local')) {
+                return back()->withInput($request->only('email'))
+                    ->withErrors(['email' => 'Impossible d’envoyer le code OTP. Veuillez réessayer plus tard.']);
+            }
+
+            $request->session()->flash('local_otp_code', $code);
+            Log::warning('OTP affiché dans la session de développement locale, sans envoi par e-mail.', [
+                'email' => $user->email,
+            ]);
         }
 
         $request->session()->put('otp_pending_email', $user->email);
 
         return redirect()->route('otp.show')
-            ->with('status', 'Code OTP envoyé à votre adresse email.');
+            ->with('status', $request->session()->has('local_otp_code')
+                ? 'Le serveur SMTP est inaccessible. Le code est affiché ci-dessous pour le développement local; aucun e-mail n’a été envoyé.'
+                : 'Code OTP envoyé à votre adresse email.');
     }
 
     public function showRegister(): View|RedirectResponse
@@ -226,7 +235,10 @@ class AuthController extends Controller
                 ->withErrors(['email' => 'Veuillez vous reconnecter pour recevoir un code OTP.']);
         }
 
-        return view('auth.verify-otp', ['email' => $email]);
+        return view('auth.verify-otp', [
+            'email' => $email,
+            'localOtpCode' => $request->session()->get('local_otp_code'),
+        ]);
     }
 
     public function verifyOtp(Request $request): RedirectResponse
@@ -259,7 +271,7 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
-        $request->session()->forget('otp_pending_email');
+        $request->session()->forget(['otp_pending_email', 'local_otp_code']);
         DB::table('user_otps')->where('id', $otp->id)->delete();
 
         return $this->authenticatedRedirect()->with('status', 'Connexion réussie.');
@@ -302,7 +314,16 @@ class AuthController extends Controller
                 'exception' => $exception,
             ]);
 
-            return back()->withErrors(['code' => 'Impossible de renvoyer le code OTP. Veuillez réessayer plus tard.']);
+            if (! app()->environment('local')) {
+                return back()->withErrors(['code' => 'Impossible de renvoyer le code OTP. Veuillez réessayer plus tard.']);
+            }
+
+            $request->session()->flash('local_otp_code', $code);
+            Log::warning('OTP renvoyé dans la session de développement locale, sans envoi par e-mail.', [
+                'email' => $user->email,
+            ]);
+
+            return back()->with('status', 'Le serveur SMTP est inaccessible. Le nouveau code est affiché ci-dessous pour le développement local; aucun e-mail n’a été envoyé.');
         }
 
         return back()->with('status', 'Un nouveau code OTP a été envoyé.');

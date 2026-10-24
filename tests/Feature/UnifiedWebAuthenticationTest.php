@@ -173,6 +173,66 @@ class UnifiedWebAuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($jury);
     }
 
+    public function test_local_login_displays_otp_when_smtp_is_unavailable_and_allows_verification(): void
+    {
+        config(['app.env' => 'local']);
+
+        $user = User::create([
+            'name' => 'Local OTP User',
+            'email' => 'local-otp@example.com',
+            'password' => Hash::make('secret123'),
+            'role_id' => '1',
+            'statut' => 'Actif',
+        ]);
+
+        Mail::shouldReceive('to')
+            ->once()
+            ->with($user->email)
+            ->andThrow(new \RuntimeException('SMTP unavailable'));
+
+        $this->post(route('login.submit'), [
+            'email' => $user->email,
+            'password' => 'secret123',
+        ])->assertRedirect(route('otp.show'));
+
+        $otp = DB::table('user_otps')->where('email', $user->email)->first();
+        $this->assertNotNull($otp);
+
+        $this->get(route('otp.show'))
+            ->assertOk()
+            ->assertSee($otp->code)
+            ->assertSee('E-mail non envoyé');
+
+        $this->post(route('otp.verify'), ['code' => $otp->code])
+            ->assertRedirect(route('admin.dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_otp_email_failure_does_not_use_the_local_fallback_outside_local_environment(): void
+    {
+        $user = User::create([
+            'name' => 'Non-local OTP User',
+            'email' => 'non-local-otp@example.com',
+            'password' => Hash::make('secret123'),
+            'role_id' => '1',
+            'statut' => 'Actif',
+        ]);
+
+        Mail::shouldReceive('to')
+            ->once()
+            ->with($user->email)
+            ->andThrow(new \RuntimeException('SMTP unavailable'));
+
+        $this->post(route('login.submit'), [
+            'email' => $user->email,
+            'password' => 'secret123',
+        ])->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email')
+            ->assertSessionMissing('otp_pending_email')
+            ->assertSessionMissing('local_otp_code');
+    }
+
     public function test_verify_otp_page_requires_a_pending_login(): void
     {
         $this->get(route('otp.show'))
