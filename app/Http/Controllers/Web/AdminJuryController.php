@@ -135,7 +135,14 @@ class AdminJuryController extends Controller
     public function submission(Soumission $soumission, bool $synthesis = false): View
     {
         $this->authorizeAdmin();
-        $soumission->load(['evaluations.jury', 'prescreeningEvaluations.jury']);
+        $evaluationRelations = [];
+        if (Schema::hasTable('soumission_evaluations')) {
+            $evaluationRelations[] = 'evaluations.jury';
+        }
+        if (Schema::hasTable('soumission_prescreening_evaluations')) {
+            $evaluationRelations[] = 'prescreeningEvaluations.jury';
+        }
+        $soumission->load($evaluationRelations);
         $storage = Storage::disk('public');
         $photoPath = $this->safeStoragePath($soumission->photo);
         $files = collect(explode(',', (string) $soumission->fichierProjet))
@@ -152,9 +159,10 @@ class AdminJuryController extends Controller
             ])
             ->values();
         $analysis = Schema::hasTable('application_analyses') ? $soumission->latestAnalysis : null;
-        $prescreeningEvaluation = Schema::hasTable('soumission_prescreening_evaluations')
-            ? $soumission->prescreeningEvaluations->firstWhere('jury_id', auth()->id())
-            : null;
+        $prescreeningEvaluations = Schema::hasTable('soumission_prescreening_evaluations')
+            ? $soumission->prescreeningEvaluations
+            : collect();
+        $prescreeningEvaluation = $prescreeningEvaluations->firstWhere('jury_id', auth()->id());
         $projectLinks = collect([
             'Site web du projet' => $soumission->lienSiteWeb,
             'Vidéo de démonstration' => $soumission->lienVideoDemo,
@@ -171,7 +179,8 @@ class AdminJuryController extends Controller
             'prescreeningEvaluation' => $prescreeningEvaluation,
             'projectLinks' => $projectLinks,
             'evaluations' => $synthesis
-                ? $soumission->evaluations->concat($soumission->prescreeningEvaluations)
+                ? (Schema::hasTable('soumission_evaluations') ? $soumission->evaluations : collect())
+                    ->concat($prescreeningEvaluations)
                 : collect(),
             'backUrl' => route('admin.page', 'soumissions-completes'),
         ]);
