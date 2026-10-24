@@ -168,6 +168,14 @@
                             @if ($programme->detail)
                                 <p>{{ $programme->detail }}</p>
                             @endif
+                            @if ($slug === 'participer' && auth()->check())
+                                <label class="program-choice">
+                                    <input type="checkbox" name="programme_ids[]" value="{{ $programme->id }}" form="participation-form">
+                                    <span>Choisir ce programme</span>
+                                </label>
+                            @elseif ($slug === 'participer')
+                                <a class="text-link" href="{{ route('login') }}">Connectez-vous pour choisir ce programme</a>
+                            @endif
                             <div class="price-lines">
                                 @if ($programme->prix_solo !== null)<span>Solo <strong>{{ number_format((float) $programme->prix_solo, 0, ',', ' ') }} FCFA</strong></span>@endif
                                 @if ($programme->prix_couple !== null)<span>Couple <strong>{{ number_format((float) $programme->prix_couple, 0, ',', ' ') }} FCFA</strong></span>@endif
@@ -178,11 +186,12 @@
                 @if ($slug === 'participer' && auth()->check())
                     <div class="panel public-form-panel">
                         <h2>Enregistrer ma participation</h2>
-                        <form class="public-form" action="{{ route('public.participation.submit') }}" method="POST">
+                        <form class="public-form" id="participation-form" action="{{ route('public.participation.submit') }}" method="POST">
                             @csrf
                             <label>Profil
                                 <select name="profil" required>
-                                    <option value="Participant">Participant</option>
+                                    <option value="Non membre">Non membre</option>
+                                    <option value="Membre">Membre DSI</option>
                                     <option value="Sponsor">Sponsor</option>
                                 </select>
                             </label>

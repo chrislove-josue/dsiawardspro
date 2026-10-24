@@ -135,6 +135,7 @@ td { padding: 12px 10px; }
 .price-lines { border-top: 1px solid #edf2f0; display: grid; gap: 8px; margin-top: 16px; padding-top: 14px; }
 .price-lines span { color: #667b77; display: flex; justify-content: space-between; }
 .price-lines strong { color: #16645d; }
+.program-choice { align-items: center; color: #315b55; display: flex; font-size: 13px; font-weight: 700; gap: 8px; margin-top: 14px; }
 .detail-card { margin: 0 auto 16px; max-width: 900px; }
 .detail-card h4 { color: #315b55; margin-bottom: 6px; }
 .detail-card ul { margin-bottom: 0; }

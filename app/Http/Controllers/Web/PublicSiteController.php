@@ -11,6 +11,7 @@ use App\Models\nominee as Nominee;
 use App\Models\Panel;
 use App\Models\Parrainage;
 use App\Models\Programme;
+use App\Services\StatistiqueService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -267,12 +268,23 @@ class PublicSiteController extends Controller
         abort_unless($request->user(), 403);
 
         $validated = $request->validate([
-            'profil' => ['required', 'string', 'max:100'],
+            'profil' => ['required', 'in:Non membre,Membre,Sponsor'],
             'programme_ids' => ['required', 'array', 'min:1'],
             'programme_ids.*' => ['required', 'exists:programmes,id'],
             'formule' => ['nullable', 'string', 'max:100'],
             'nom_sponsor' => ['nullable', 'required_if:profil,Sponsor', 'string', 'max:100'],
         ]);
+
+        $programmes = Programme::whereIn('id', $validated['programme_ids'])->get();
+        $hasPaidProgramme = $programmes->contains(
+            fn (Programme $programme) => (float) $programme->prix_solo > 0 || (float) $programme->prix_couple > 0
+        );
+
+        if ($validated['profil'] === 'Non membre' && $hasPaidProgramme) {
+            return back()
+                ->withErrors(['programme_ids' => 'Le paiement en ligne des programmes payants n’est pas disponible dans ce parcours.'])
+                ->withInput();
+        }
 
         $user = $request->user();
         $participant = Assistant::create([
@@ -286,6 +298,10 @@ class PublicSiteController extends Controller
             'user_id' => $user->id,
         ]);
         $participant->programmes()->sync($validated['programme_ids']);
+
+        $statistics = app(StatistiqueService::class);
+        $statistics->incrementParticipants();
+        $statistics->incrementGratuitOuPayant($participant->montant ?? 0);
 
         return back()->with('status', 'Votre participation a bien été enregistrée.');
     }

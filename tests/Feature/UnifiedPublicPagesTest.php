@@ -10,6 +10,72 @@ use Tests\TestCase;
 
 class UnifiedPublicPagesTest extends TestCase
 {
+    public function test_all_migrated_public_pages_render(): void
+    {
+        Schema::create('categories', function (Blueprint $table) {
+            $table->id();
+            $table->string('nom');
+            $table->decimal('prix')->nullable();
+            $table->string('statut');
+            $table->timestamps();
+        });
+        Schema::create('panels', function (Blueprint $table) {
+            $table->id();
+            $table->string('titre');
+            $table->text('objectif')->nullable();
+            $table->json('axes_discussion')->nullable();
+            $table->string('statut')->nullable();
+            $table->timestamps();
+        });
+        Schema::create('keynotes', function (Blueprint $table) {
+            $table->id();
+            $table->string('titre');
+            $table->string('type')->nullable();
+            $table->string('nom_intervenant')->nullable();
+            $table->string('photo_path')->nullable();
+            $table->text('biographie')->nullable();
+            $table->string('statut')->nullable();
+            $table->timestamps();
+        });
+        Schema::create('programmes', function (Blueprint $table) {
+            $table->id();
+            $table->string('periode')->nullable();
+            $table->string('title');
+            $table->string('statut')->nullable();
+            $table->string('afficher_sur')->nullable();
+            $table->decimal('prix_solo')->nullable();
+            $table->decimal('prix_couple')->nullable();
+            $table->text('detail')->nullable();
+            $table->timestamps();
+        });
+        Schema::create('soumissions', function (Blueprint $table) {
+            $table->id();
+            $table->string('nomPrenom')->nullable();
+            $table->string('titreProjet')->nullable();
+            $table->string('photo')->nullable();
+        });
+        Schema::create('nominees', function (Blueprint $table) {
+            $table->id();
+            $table->string('code');
+            $table->foreignId('soumission_id')->nullable();
+            $table->foreignId('categorie_id')->nullable();
+            $table->unsignedBigInteger('nombre_vote')->nullable();
+            $table->timestamps();
+        });
+
+        $pages = [
+            'appel-experts', 'candidature', 'categories', 'contact', 'dossier-presse',
+            'edition', 'keynotes', 'ma-candidature', 'modifier-candidature', 'panels',
+            'parrainage', 'partenaire', 'participer', 'programme', 'soumissionner',
+            'test', 'vote',
+        ];
+
+        foreach ($pages as $page) {
+            $routeName = 'public.' . str_replace('-', '.', $page);
+            $this->get(route($routeName))->assertOk();
+        }
+    }
+
     public function test_public_categories_page_uses_active_database_categories(): void
     {
         Schema::create('categories', function (Blueprint $table) {
