@@ -6,6 +6,7 @@
     <meta name="google" content="notranslate">
     <title>@yield('title', 'DSI Awards 2026')</title>
     <meta name="theme-color" content="#07534f">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>

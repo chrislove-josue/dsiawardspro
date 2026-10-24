@@ -6,6 +6,7 @@
     <meta name="google" content="notranslate">
     <title>@yield('title', 'Administration · DSI Awards')</title>
     <meta name="theme-color" content="#087c73">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="admin-app {{ request()->routeIs('admin.submission.show', 'admin.submission.synthesis') ? 'admin-submission-app' : '' }}">
