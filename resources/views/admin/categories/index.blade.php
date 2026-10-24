@@ -52,27 +52,23 @@
                     <tbody>
                         @forelse ($categories as $categorie)
                             <tr>
-                                <td colspan="4">
-                                    <form id="update-{{ $categorie->id }}" method="POST"
-                                          action="{{ route('admin.categories.update', $categorie) }}" class="category-row">
-                                        @csrf
-                                        @method('PUT')
-                                        <input name="nom" aria-label="Nom" value="{{ $categorie->nom }}" required>
-                                        <input name="prix" aria-label="Prix des votes" type="number" min="0" step="1"
-                                               value="{{ $categorie->prix ?? 0 }}">
-                                        <select name="statut" aria-label="Statut">
-                                            <option value="Actif" @selected($categorie->statut === 'Actif')>Actif</option>
-                                            <option value="Inactif" @selected($categorie->statut === 'Inactif')>Inactif</option>
-                                        </select>
-                                        <button class="button button-small button-primary" type="submit">Enregistrer</button>
-                                    </form>
-                                    <form method="POST" action="{{ route('admin.categories.destroy', $categorie) }}"
-                                          class="delete-form" onsubmit="return confirm('Supprimer cette catégorie ?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button class="button button-small button-danger" type="submit">Supprimer</button>
-                                    </form>
+                                <form id="update-{{ $categorie->id }}" method="POST"
+                                      action="{{ route('admin.categories.update', $categorie) }}">
+                                    @csrf
+                                    @method('PUT')
+                                </form>
+                                <td><input form="update-{{ $categorie->id }}" name="nom" aria-label="Nom"
+                                           value="{{ $categorie->nom }}" required></td>
+                                <td><input form="update-{{ $categorie->id }}" name="prix" aria-label="Prix des votes"
+                                           type="number" min="0" step="1" value="{{ $categorie->prix ?? 0 }}"></td>
+                                <td>
+                                    <select form="update-{{ $categorie->id }}" name="statut" aria-label="Statut">
+                                        <option value="Actif" @selected($categorie->statut === 'Actif')>Actif</option>
+                                        <option value="Inactif" @selected($categorie->statut === 'Inactif')>Inactif</option>
+                                    </select>
                                 </td>
+                                <td><button form="update-{{ $categorie->id }}" class="button button-small button-primary"
+                                            type="submit">Enregistrer</button></td>
                             </tr>
                         @empty
                             <tr><td class="empty-state" colspan="4">Aucune catégorie enregistrée.</td></tr>

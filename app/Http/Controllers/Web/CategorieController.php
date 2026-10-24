@@ -48,14 +48,6 @@ class CategorieController extends Controller
         return redirect()->route('admin.categories.index')->with('status', 'Catégorie mise à jour.');
     }
 
-    public function destroy(categorie $categorie): RedirectResponse
-    {
-        $this->authorizeAdmin();
-        $categorie->delete();
-
-        return redirect()->route('admin.categories.index')->with('status', 'Catégorie supprimée.');
-    }
-
     private function authorizeAdmin(): void
     {
         $role = DB::table('roles')->where('id', auth()->user()->role_id)->value('libelle');

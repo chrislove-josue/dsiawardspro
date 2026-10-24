@@ -26,6 +26,7 @@
                 <input id="password" name="password" type="password" autocomplete="current-password"
                        placeholder="Votre mot de passe" required>
 
+                <a class="text-link forgot-link" href="{{ route('password.request') }}">Mot de passe oublié ?</a>
                 <button class="button button-primary button-full" type="submit">Se connecter</button>
             </form>
 

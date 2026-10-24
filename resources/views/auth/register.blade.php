@@ -30,12 +30,12 @@
                        autocomplete="email" required>
 
                 <label for="password">Mot de passe</label>
-                <input id="password" name="password" type="password" minlength="8"
+                <input id="password" name="password" type="password" minlength="4" maxlength="20"
                        autocomplete="new-password" required>
 
                 <label for="password_confirmation">Confirmer le mot de passe</label>
                 <input id="password_confirmation" name="password_confirmation" type="password"
-                       minlength="8" autocomplete="new-password" required>
+                       minlength="4" maxlength="20" autocomplete="new-password" required>
 
                 <button class="button button-primary button-full" type="submit">Créer mon compte</button>
             </form>
