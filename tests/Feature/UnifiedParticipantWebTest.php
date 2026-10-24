@@ -568,6 +568,38 @@ class UnifiedParticipantWebTest extends TestCase
         Mail::assertSent(CandidatureSelectionnee::class, fn (CandidatureSelectionnee $mail) => $mail->hasTo('jane@example.com'));
     }
 
+    public function test_jury_expert_applications_are_paginated_ten_per_page(): void
+    {
+        $jury = $this->participant('jury-pagination@example.com');
+        $jury->update(['role_id' => '3']);
+
+        foreach (range(1, 12) as $number) {
+            \App\Models\CandidatureExpert::create([
+                'nom' => 'Candidat '.$number,
+                'prenom' => 'Expert',
+                'email' => 'expert-pagination-'.$number.'@example.com',
+                'statut' => 'nouvelle',
+            ]);
+        }
+
+        $this->actingAs($jury)
+            ->get(route('jury.page', 'candidatures'))
+            ->assertOk()
+            ->assertSee('Affichage de 1 à 10 sur 12 résultats')
+            ->assertSee('Expert Candidat 12')
+            ->assertSee('Expert Candidat 3')
+            ->assertDontSee('Expert Candidat 2')
+            ->assertSee(route('jury.page', 'candidatures').'?page=2', false);
+
+        $this->actingAs($jury)
+            ->get(route('jury.page', 'candidatures').'?page=2')
+            ->assertOk()
+            ->assertSee('Affichage de 11 à 12 sur 12 résultats')
+            ->assertSee('Expert Candidat 2')
+            ->assertSee('Expert Candidat 1')
+            ->assertDontSee('Expert Candidat 12');
+    }
+
     public function test_recovery_link_page_is_available_without_authentication_and_not_cached(): void
     {
         $response = $this->get(route('participant.recovery', str_repeat('a', 64)));

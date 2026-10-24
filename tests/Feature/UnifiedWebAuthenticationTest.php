@@ -176,6 +176,7 @@ class UnifiedWebAuthenticationTest extends TestCase
     public function test_local_login_displays_otp_when_smtp_is_unavailable_and_allows_verification(): void
     {
         app()->detectEnvironment(static fn () => 'local');
+        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
 
         $user = User::create([
             'name' => 'Local OTP User',

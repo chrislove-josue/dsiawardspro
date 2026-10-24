@@ -694,7 +694,7 @@ class AdminJuryController extends Controller
                     'Statut' => $item->statut,
                     'Note jury' => $item->note_jury,
                     'Commentaire jury' => $item->commentaire_jury,
-                ]),
+                ], 10),
             'reserved-experts' => $this->expertRows('reserve'),
             'valid-experts' => $this->expertRows('selectionne'),
             'keynotes' => $this->paginateRows(Keynote::latest(), fn (Keynote $item) => [
@@ -940,9 +940,9 @@ class AdminJuryController extends Controller
         return collect($submissions)->map($map)->all();
     }
 
-    private function paginateRows(Builder|QueryBuilder $query, callable $map): LengthAwarePaginator
+    private function paginateRows(Builder|QueryBuilder $query, callable $map, int $perPage = 15): LengthAwarePaginator
     {
-        return $query->paginate(15)->withQueryString()->through($map);
+        return $query->paginate($perPage)->withQueryString()->through($map);
     }
 
     private function paginateCollection(iterable $items, ?Request $request): LengthAwarePaginator
