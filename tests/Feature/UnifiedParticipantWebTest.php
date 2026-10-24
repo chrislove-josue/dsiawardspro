@@ -263,6 +263,39 @@ class UnifiedParticipantWebTest extends TestCase
         $admin = $this->participant('admin@example.com');
         $admin->update(['role_id' => '1']);
         $submission = \App\Models\Soumission::create($this->submissionRecord($admin));
+        Schema::create('soumission_prescreening_evaluations', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('soumission_id');
+            $table->unsignedBigInteger('jury_id');
+            $table->json('criteria_reviews')->nullable();
+            $table->string('decision')->nullable();
+            $table->text('commentaire')->nullable();
+            $table->timestamps();
+            $table->unique(['soumission_id', 'jury_id']);
+        });
+        Schema::create('application_analyses', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('soumission_id');
+            foreach ([
+                'project_score', 'document_quality_score', 'category_alignment_score', 'coherence_score',
+                'impact_score', 'innovation_score', 'feasibility_score', 'evidence_score',
+                'originality_score', 'reproducibility_score',
+            ] as $column) {
+                $table->integer($column)->default(0);
+            }
+            $table->string('status')->default('pending');
+            $table->boolean('eligible_for_jury_review')->default(false);
+            $table->boolean('category_requirements_met')->default(false);
+            $table->boolean('critical_inconsistency')->default(false);
+            foreach (['strengths', 'weaknesses', 'inconsistencies', 'category_analysis', 'recommendations', 'analysis_data'] as $column) {
+                $table->json($column)->nullable();
+            }
+            $table->string('analysis_version')->default('2026.1');
+            $table->timestamps();
+        });
+        \Illuminate\Support\Facades\Storage::fake('public');
+        \Illuminate\Support\Facades\Storage::disk('public')->put('fichiers_projets/owner.pdf', 'PDF');
+        \Illuminate\Support\Facades\Storage::disk('public')->put('photos/owner.png', 'photo');
 
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))
@@ -291,6 +324,38 @@ class UnifiedParticipantWebTest extends TestCase
             ->assertOk()
             ->assertSee('Membres et jurés')
             ->assertSee('admin@example.com');
+
+        $this->actingAs($admin)
+            ->get(route('admin.submission.show', $submission))
+            ->assertOk()
+            ->assertSee('Soumission N° ' . $submission->id)
+            ->assertSee('Analyse automatique du dossier')
+            ->assertSee('Étude individuelle de présélection')
+            ->assertSee('Informations personnelles')
+            ->assertSee('Détails du projet')
+            ->assertSee('Ouvrir')
+            ->assertSee('Télécharger')
+            ->assertDontSee('nomPrenom');
+
+        $this->actingAs($admin)
+            ->put(route('admin.submission.prescreening', $submission), [
+                'criteria_reviews' => [
+                    'innovation' => ['assessment' => 'Conforme', 'comment' => 'Approche différenciante'],
+                ],
+                'decision' => 'A_retenir',
+                'commentaire' => 'Dossier à retenir',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+        $evaluation = \App\Models\SoumissionPrescreeningEvaluation::query()->firstOrFail();
+        $this->assertSame('Conforme', data_get($evaluation->criteria_reviews, 'innovation.assessment'));
+        $this->assertSame('A_retenir', $evaluation->decision);
+
+        $this->actingAs($admin)
+            ->post(route('admin.submission.analyze', $submission))
+            ->assertRedirect()
+            ->assertSessionHas('status');
+        $this->assertDatabaseHas('application_analyses', ['soumission_id' => $submission->id]);
 
         $this->actingAs($admin)
             ->put(route('admin.submission.status', $submission), ['statut' => 'Validé'])
