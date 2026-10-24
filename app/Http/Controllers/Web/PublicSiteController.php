@@ -312,6 +312,7 @@ class PublicSiteController extends Controller
                 'edition' => now()->year,
                 'formule' => $validated['formule'] ?? null,
                 'user_id' => $user->id,
+                'statut' => 'En attente',
             ]);
             $participant->programmes()->sync($validated['programme_ids']);
 

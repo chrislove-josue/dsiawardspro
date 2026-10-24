@@ -10,6 +10,7 @@ use App\Models\categorie as Category;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -91,10 +92,32 @@ class ParticipantController extends Controller
             throw $exception;
         }
 
-        Mail::to($soumission->email)->send(new SoumissionConfirmee($soumission));
+        try {
+            Mail::to($soumission->email)->send(new SoumissionConfirmee($soumission));
+        } catch (\Throwable $exception) {
+            Log::error('La candidature est enregistrée, mais son email de confirmation a échoué.', [
+                'soumission_id' => $soumission->id,
+                'exception' => $exception,
+            ]);
+
+            return redirect()->route('participant.submission.show')
+                ->with('status', 'Votre candidature est enregistrée, mais le courriel de confirmation n’a pas pu être envoyé.');
+        }
 
         return redirect()->route('participant.submission.show')
             ->with('status', 'Votre candidature a bien été soumise.');
+    }
+
+    public function updateProfile(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'telephone' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        $request->user()->update($validated);
+
+        return back()->with('status', 'Votre profil a été mis à jour.');
     }
 
     public function updateSubmission(Request $request): RedirectResponse
@@ -192,13 +215,18 @@ class ParticipantController extends Controller
             (array) $request->input('existing_fichiers', $existingFiles),
             $existingFiles
         )));
+        $emailRule = Rule::unique('soumissions', 'email');
+        if ($soumission) {
+            $emailRule->ignore($soumission->id);
+        }
+
         $rules = [
             'nomPrenom' => ['required', 'string', 'max:255'],
             'dateNaissance' => ['required', 'date', 'before:today'],
             'sexe' => ['required', Rule::in(['masculin', 'feminin'])],
             'etatCivil' => ['required', Rule::in(['celibataire', 'marie'])],
             'nationalite' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('soumissions', 'email')->ignore($soumission?->id)],
+            'email' => ['required', 'email', 'max:255', $emailRule],
             'ville' => ['required', 'string', 'max:100'],
             'pays' => ['required', 'string', 'max:100'],
             'photo' => [$required, 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -225,7 +253,6 @@ class ParticipantController extends Controller
         ];
 
         if ($soumission) {
-            $rules['email'] = ['required', 'email', 'max:255', Rule::unique('soumissions', 'email')->ignore($soumission->id)];
             $rules['photo'] = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'];
         }
 

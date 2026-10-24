@@ -34,7 +34,7 @@
                             @elseif ((string) auth()->user()->role_id === '3')
                                 <a class="nav-account" href="{{ route('public.panels') }}">Espace jury</a>
                             @else
-                                <a class="nav-account" href="{{ route('public.ma.candidature') }}">Mon espace</a>
+                                <a class="nav-account" href="{{ route('participant.dashboard') }}">Mon espace</a>
                             @endif
                             <form action="{{ route('logout') }}" method="POST">
                                 @csrf

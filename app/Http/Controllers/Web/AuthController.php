@@ -317,8 +317,12 @@ class AuthController extends Controller
 
     private function authenticatedRedirect(): RedirectResponse
     {
-        return (string) Auth::user()?->role_id === '1'
-            ? redirect()->route('admin.categories.index')
+        if ((string) Auth::user()?->role_id === '1') {
+            return redirect()->route('admin.categories.index');
+        }
+
+        return (string) Auth::user()?->role_id === '2'
+            ? redirect()->route('participant.dashboard')
             : redirect()->route('home');
     }
 }

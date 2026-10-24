@@ -16,6 +16,21 @@
         <div class="participant-columns">
             <section class="panel">
                 <h2>Mes informations</h2>
+                <form class="profile-form" action="{{ route('participant.profile.update') }}" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <label>Nom complet
+                        <input name="name" value="{{ old('name', $user->name) }}" maxlength="255" required>
+                    </label>
+                    <label>Email
+                        <input type="email" value="{{ $user->email }}" disabled>
+                        <small>L’adresse email utilisée pour la connexion ne peut pas être modifiée ici.</small>
+                    </label>
+                    <label>Téléphone
+                        <input name="telephone" value="{{ old('telephone', $user->telephone) }}" maxlength="30">
+                    </label>
+                    <button class="button button-primary" type="submit">Enregistrer mon profil</button>
+                </form>
                 <dl class="profile-details">
                     <div><dt>Nom</dt><dd>{{ $user->name }}</dd></div>
                     <div><dt>Email</dt><dd>{{ $user->email }}</dd></div>

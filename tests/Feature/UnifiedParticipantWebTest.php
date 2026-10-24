@@ -1,0 +1,231 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Mail\SoumissionConfirmee;
+use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class UnifiedParticipantWebTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['app.key' => 'base64:' . base64_encode(str_repeat('p', 32))]);
+        config(['app.submission_deadline' => now()->addDays(30)->toDateTimeString()]);
+
+        Schema::create('users', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('email')->unique();
+            $table->string('telephone')->nullable();
+            $table->string('statut')->nullable();
+            $table->string('role_id')->nullable();
+            $table->string('password');
+            $table->rememberToken();
+            $table->timestamps();
+        });
+        Schema::create('categories', function (Blueprint $table) {
+            $table->id();
+            $table->string('nom');
+            $table->decimal('prix')->nullable();
+            $table->string('statut');
+            $table->timestamps();
+        });
+        Schema::create('soumissions', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->nullable();
+            $table->string('nomPrenom');
+            $table->date('dateNaissance');
+            $table->string('sexe');
+            $table->string('etatCivil');
+            $table->string('nationalite');
+            $table->string('email')->unique();
+            $table->string('ville');
+            $table->string('pays');
+            $table->string('photo');
+            $table->string('secteur');
+            $table->string('profession');
+            $table->string('categorie');
+            $table->string('titreProjet');
+            $table->string('lieuProjet');
+            $table->date('dateDebut');
+            $table->date('dateFin');
+            $table->text('impact')->nullable();
+            $table->text('beneficiaires')->nullable();
+            $table->text('resultats');
+            $table->text('indicateurs')->nullable();
+            $table->text('presentation')->nullable();
+            $table->text('partenaires')->nullable();
+            $table->text('etapes')->nullable();
+            $table->string('fichierProjet')->nullable();
+            $table->string('lienSiteWeb', 2048)->nullable();
+            $table->string('lienVideoDemo', 2048)->nullable();
+            $table->string('nomination_decision')->nullable();
+            $table->string('statut')->default('En attente');
+            $table->timestamps();
+        });
+        Schema::create('programmes', function (Blueprint $table) {
+            $table->id();
+            $table->string('title');
+            $table->timestamps();
+        });
+        Schema::create('assistants', function (Blueprint $table) {
+            $table->id();
+            $table->string('nom');
+            $table->string('profil');
+            $table->string('nom_sponsor')->nullable();
+            $table->string('email');
+            $table->string('telephone')->nullable();
+            $table->string('edition')->nullable();
+            $table->string('formule')->nullable();
+            $table->unsignedBigInteger('payment_id')->nullable();
+            $table->foreignId('user_id');
+            $table->string('statut');
+            $table->timestamps();
+        });
+        Schema::create('assistant_programmes', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('assistant_id');
+            $table->foreignId('programme_id');
+            $table->timestamps();
+        });
+    }
+
+    public function test_participant_dashboard_profile_and_submission_form_render_from_session(): void
+    {
+        $user = $this->participant();
+        $this->actingAs($user)
+            ->get(route('participant.dashboard'))
+            ->assertOk()
+            ->assertSee('Bienvenue Participant');
+
+        $this->actingAs($user)
+            ->get(route('participant.profile'))
+            ->assertOk()
+            ->assertSee('Mes informations');
+
+        $this->actingAs($user)
+            ->get(route('participant.submission.create'))
+            ->assertOk()
+            ->assertSee('Soumettre ma candidature')
+            ->assertSee('Présentation détaillée');
+    }
+
+    public function test_participant_can_submit_a_complete_project_and_receive_confirmation(): void
+    {
+        Mail::fake();
+        Storage::fake('public');
+        $user = $this->participant();
+        \App\Models\categorie::create(['nom' => 'Innovation numérique', 'prix' => 0, 'statut' => 'Actif']);
+
+        $this->actingAs($user)
+            ->post(route('participant.submission.store'), $this->submissionData($user))
+            ->assertRedirect(route('participant.submission.show'));
+
+        $this->assertDatabaseHas('soumissions', [
+            'user_id' => $user->id,
+            'email' => $user->email,
+            'titreProjet' => 'Projet numérique',
+            'statut' => 'En attente',
+        ]);
+        Mail::assertSent(SoumissionConfirmee::class, fn (SoumissionConfirmee $mail) => $mail->hasTo($user->email));
+        $this->actingAs($user)->get(route('participant.submission.show'))
+            ->assertOk()
+            ->assertSee('Projet numérique');
+    }
+
+    public function test_participant_cannot_view_another_users_submission(): void
+    {
+        $owner = $this->participant('owner@example.com');
+        $other = $this->participant('other@example.com');
+        $submission = \App\Models\Soumission::create($this->submissionRecord($owner));
+
+        $this->actingAs($other)->get(route('participant.submission.show'))
+            ->assertRedirect(route('participant.submission.create'));
+
+        $this->actingAs($other)->get(route('participant.submission.edit'))
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('soumissions', ['id' => $submission->id, 'user_id' => $owner->id]);
+    }
+
+    public function test_participant_can_update_only_their_profile(): void
+    {
+        $user = $this->participant();
+
+        $this->actingAs($user)
+            ->put(route('participant.profile.update'), [
+                'name' => 'Updated Participant',
+                'telephone' => '+22990000000',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'name' => 'Updated Participant',
+            'telephone' => '+22990000000',
+        ]);
+    }
+
+    private function participant(string $email = 'participant@example.com'): User
+    {
+        return User::create([
+            'name' => 'Participant',
+            'email' => $email,
+            'password' => Hash::make('secret123'),
+            'role_id' => '2',
+            'statut' => 'Actif',
+        ]);
+    }
+
+    private function submissionData(User $user): array
+    {
+        return [
+            'nomPrenom' => 'Participant Example',
+            'dateNaissance' => '1990-01-01',
+            'sexe' => 'masculin',
+            'etatCivil' => 'celibataire',
+            'nationalite' => 'Béninoise',
+            'email' => $user->email,
+            'ville' => 'Cotonou',
+            'pays' => 'Bénin',
+            'photo' => UploadedFile::fake()->image('photo.png'),
+            'secteur' => 'Technologie',
+            'profession' => 'Ingénieur',
+            'categorie' => 'Innovation numérique',
+            'titreProjet' => 'Projet numérique',
+            'lieuProjet' => 'Cotonou',
+            'dateDebut' => '2025-01-01',
+            'dateFin' => '2026-01-01',
+            'impact' => 'Impact mesurable',
+            'beneficiaires' => '100 personnes',
+            'resultats' => 'Résultats obtenus',
+            'indicateurs' => 'Indicateurs définis',
+            'presentation' => 'Présentation complète du projet',
+            'partenaires' => 'Partenaire local',
+            'etapes' => 'Déploiement et suivi',
+            'fichiersProjet' => [UploadedFile::fake()->create('dossier.pdf', 200, 'application/pdf')],
+        ];
+    }
+
+    private function submissionRecord(User $user): array
+    {
+        $data = $this->submissionData($user);
+        unset($data['photo'], $data['fichiersProjet']);
+
+        return array_merge($data, [
+            'user_id' => $user->id,
+            'photo' => 'photos/owner.png',
+            'fichierProjet' => 'fichiers_projets/owner.pdf',
+            'statut' => 'En attente',
+        ]);
+    }
+}

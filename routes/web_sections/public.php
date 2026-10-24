@@ -8,6 +8,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/ep', [ParticipantController::class, 'dashboard'])->name('participant.dashboard');
     Route::get('/ep/participants', [ParticipantController::class, 'dashboard'])->name('participant.participants');
     Route::get('/profile', [ParticipantController::class, 'profile'])->name('participant.profile');
+    Route::put('/profile', [ParticipantController::class, 'updateProfile'])->name('participant.profile.update');
     Route::get('/soumissionner', [ParticipantController::class, 'submissionForm'])->name('participant.submission.create');
     Route::post('/soumissionner', [ParticipantController::class, 'storeSubmission'])
         ->middleware('throttle:5,1')

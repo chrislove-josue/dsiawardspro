@@ -208,6 +208,11 @@ td { padding: 12px 10px; }
 .profile-details > div { border-bottom: 1px solid #edf2f0; display: grid; gap: 10px; grid-template-columns: minmax(120px, .65fr) minmax(0, 1fr); padding: 12px 0; }
 .profile-details dt { color: #687d78; font-size: 12px; font-weight: 700; }
 .profile-details dd { color: #183b37; font-size: 14px; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+.profile-form { display: grid; gap: 14px; margin: 18px 0 28px; }
+.profile-form label { color: #37534f; display: grid; font-size: 13px; font-weight: 700; gap: 7px; }
+.profile-form input { background: #fbfdfc; border: 1px solid #d7e4e0; border-radius: 9px; color: #183b37; min-height: 44px; outline: none; padding: 10px 12px; width: 100%; }
+.profile-form input:disabled { background: #f0f4f2; color: #778984; }
+.profile-form small { color: #71837f; font-size: 11px; font-weight: 500; }
 .submission-banner { background: linear-gradient(130deg, #e8f4f1, #f8fbfa 58%, #f3edda); padding: 48px max(8vw, 24px); }
 .submission-banner h1 { font-size: clamp(34px, 4vw, 50px); }
 .submission-banner > p { color: #526b67; line-height: 1.7; max-width: 760px; }

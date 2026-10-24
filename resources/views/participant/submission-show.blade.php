@@ -32,7 +32,7 @@
                 <dl class="profile-details">
                     <div><dt>Nom</dt><dd>{{ $soumission->nomPrenom }}</dd></div>
                     <div><dt>Email</dt><dd>{{ $soumission->email }}</dd></div>
-                    <div><dt>Date de naissance</dt><dd>{{ $soumission->dateNaissance?->format('d/m/Y') }}</dd></div>
+                    <div><dt>Date de naissance</dt><dd>{{ $soumission->dateNaissance ? \Illuminate\Support\Carbon::parse($soumission->dateNaissance)->format('d/m/Y') : '—' }}</dd></div>
                     <div><dt>Sexe</dt><dd>{{ ucfirst($soumission->sexe) }}</dd></div>
                     <div><dt>État civil</dt><dd>{{ ucfirst($soumission->etatCivil) }}</dd></div>
                     <div><dt>Nationalité</dt><dd>{{ $soumission->nationalite }}</dd></div>
@@ -47,7 +47,7 @@
                     <div><dt>Projet</dt><dd>{{ $soumission->titreProjet }}</dd></div>
                     <div><dt>Catégorie</dt><dd>{{ $soumission->categorie }}</dd></div>
                     <div><dt>Lieu</dt><dd>{{ $soumission->lieuProjet }}</dd></div>
-                    <div><dt>Période</dt><dd>{{ $soumission->dateDebut?->format('d/m/Y') }} — {{ $soumission->dateFin?->format('d/m/Y') }}</dd></div>
+                    <div><dt>Période</dt><dd>{{ $soumission->dateDebut ? \Illuminate\Support\Carbon::parse($soumission->dateDebut)->format('d/m/Y') : '—' }} — {{ $soumission->dateFin ? \Illuminate\Support\Carbon::parse($soumission->dateFin)->format('d/m/Y') : '—' }}</dd></div>
                 </dl>
                 @foreach ([
                     'Impact et objectifs' => $soumission->impact,

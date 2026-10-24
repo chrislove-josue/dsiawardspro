@@ -36,7 +36,7 @@
                         <input name="nomPrenom" value="{{ old('nomPrenom', $soumission->nomPrenom) }}" required maxlength="255">
                     </label>
                     <label>Date de naissance *
-                        <input type="date" name="dateNaissance" value="{{ old('dateNaissance', $soumission->dateNaissance?->format('Y-m-d')) }}" max="{{ now()->subDay()->format('Y-m-d') }}" required>
+                        <input type="date" name="dateNaissance" value="{{ old('dateNaissance', $soumission->dateNaissance ? \Illuminate\Support\Carbon::parse($soumission->dateNaissance)->format('Y-m-d') : '') }}" max="{{ now()->subDay()->format('Y-m-d') }}" required>
                     </label>
                     <label>Sexe *
                         <select name="sexe" required>
@@ -105,10 +105,10 @@
                         <input name="lieuProjet" value="{{ old('lieuProjet', $soumission->lieuProjet) }}" required maxlength="255">
                     </label>
                     <label>Date de début *
-                        <input type="date" name="dateDebut" value="{{ old('dateDebut', $soumission->dateDebut?->format('Y-m-d')) }}" required>
+                        <input type="date" name="dateDebut" value="{{ old('dateDebut', $soumission->dateDebut ? \Illuminate\Support\Carbon::parse($soumission->dateDebut)->format('Y-m-d') : '') }}" required>
                     </label>
                     <label>Date de fin *
-                        <input type="date" name="dateFin" value="{{ old('dateFin', $soumission->dateFin?->format('Y-m-d')) }}" required>
+                        <input type="date" name="dateFin" value="{{ old('dateFin', $soumission->dateFin ? \Illuminate\Support\Carbon::parse($soumission->dateFin)->format('Y-m-d') : '') }}" required>
                     </label>
                     <label class="field-wide">Impact et objectifs
                         <textarea name="impact" rows="4">{{ old('impact', $soumission->impact) }}</textarea>
