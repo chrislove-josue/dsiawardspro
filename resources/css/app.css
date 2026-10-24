@@ -689,7 +689,8 @@ td { padding: 12px 10px; }
     height: 76px;
     justify-content: space-between;
     padding: 0 clamp(18px, 3vw, 42px);
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 30;
 }
 .admin-menu-toggle {
@@ -731,13 +732,17 @@ td { padding: 12px 10px; }
 .admin-logout:hover { background: #ffffff19; }
 .admin-layout { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: calc(100vh - 76px); }
 .admin-sidebar {
-    align-self: stretch;
+    align-self: start;
     background: var(--admin-surface);
     border-right: 1px solid var(--admin-border);
     display: flex;
     flex-direction: column;
     gap: 18px;
+    height: calc(100vh - 76px);
+    overflow-y: auto;
     padding: 26px 16px 20px;
+    position: sticky;
+    top: 76px;
 }
 .admin-sidebar-title { color: #173d39; font-size: 14px; font-weight: 800; padding: 0 12px 8px; }
 .admin-sidebar nav { display: grid; gap: 4px; }
@@ -1101,6 +1106,7 @@ td { padding: 12px 10px; }
     .admin-layout { display: block; min-height: calc(100vh - 64px); }
     .admin-sidebar {
         bottom: 0;
+        height: auto;
         box-shadow: 12px 0 36px #082c2933;
         left: 0;
         max-width: calc(100vw - 54px);
