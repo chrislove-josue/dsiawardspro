@@ -175,7 +175,7 @@ class UnifiedWebAuthenticationTest extends TestCase
 
     public function test_local_login_displays_otp_when_smtp_is_unavailable_and_allows_verification(): void
     {
-        config(['app.env' => 'local']);
+        app()->detectEnvironment(static fn () => 'local');
 
         $user = User::create([
             'name' => 'Local OTP User',
@@ -224,7 +224,7 @@ class UnifiedWebAuthenticationTest extends TestCase
             ->with($user->email)
             ->andThrow(new \RuntimeException('SMTP unavailable'));
 
-        $this->post(route('login.submit'), [
+        $this->from(route('login'))->post(route('login.submit'), [
             'email' => $user->email,
             'password' => 'secret123',
         ])->assertRedirect(route('login'))
