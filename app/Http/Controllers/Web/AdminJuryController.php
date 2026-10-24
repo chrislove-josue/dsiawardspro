@@ -148,8 +148,8 @@ class AdminJuryController extends Controller
             ->map(fn (array $file) => [
                 'index' => $file['index'],
                 'name' => basename($file['path']),
-                'openUrl' => route('admin.submission.files.show', [$soumission, $file['index']]),
-                'downloadUrl' => route('admin.submission.files.show', [$soumission, $file['index'], 'download' => 1]),
+                'openUrl' => route('admin.submission.files.show', ['soumission' => $soumission, 'fileIndex' => $file['index']]),
+                'downloadUrl' => route('admin.submission.files.show', ['soumission' => $soumission, 'fileIndex' => $file['index'], 'download' => 1]),
             ])
             ->values();
         $analysis = Schema::hasTable('application_analyses') ? $soumission->latestAnalysis : null;
