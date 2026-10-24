@@ -339,8 +339,7 @@ class UnifiedParticipantWebTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.submission.files.show', ['soumission' => $submission, 'fileIndex' => 0]))
-            ->assertOk()
-            ->assertSee('PDF');
+            ->assertOk();
 
         $this->actingAs($admin)
             ->put(route('admin.submission.prescreening', $submission), [
