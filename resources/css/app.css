@@ -1188,6 +1188,16 @@ td { padding: 12px 10px; }
 .admin-submission-app .admin-sidebar nav a[aria-current="page"] { background: #ed8b00; color: #fff; }
 .admin-submission-app .admin-sidebar nav a[aria-current="page"] .admin-nav-icon { color: #fff; }
 .admin-submission-app .admin-sidebar-public { border-top-color: #ffffff40; color: #fff; }
+.admin-jury-app .admin-sidebar {
+    background: linear-gradient(180deg, #087c73, #079b9e);
+    border-right-color: #087c73;
+    color: #fff;
+}
+.admin-jury-app .admin-sidebar-title { color: #fff; }
+.admin-jury-app .admin-sidebar nav a { color: #e8fffa; }
+.admin-jury-app .admin-sidebar nav a:hover,
+.admin-jury-app .admin-sidebar nav a[aria-current="page"] { background: #ed8b00; color: #fff; }
+.admin-jury-app .admin-sidebar-public { border-top-color: #ffffff40; color: #fff; }
 
 .admin-submission-detail { display: grid; gap: 20px; max-width: 1240px; }
 .submission-detail-hero {

@@ -1010,6 +1010,11 @@ class AdminJuryController extends Controller
 
     private function authorizeJury(): void
     {
-        abort_unless((string) auth()->user()->role_id === '3', 403);
+        $role = DB::table('roles')->where('id', auth()->user()->role_id)->value('libelle');
+        abort_unless(
+            in_array((string) auth()->user()->role_id, ['1', '3'], true)
+                || in_array(strtolower((string) $role), ['admin', 'jury'], true),
+            403
+        );
     }
 }

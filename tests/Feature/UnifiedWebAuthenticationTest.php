@@ -149,6 +149,30 @@ class UnifiedWebAuthenticationTest extends TestCase
         $this->assertDatabaseMissing('user_otps', ['id' => $otp->id]);
     }
 
+    public function test_jury_login_redirects_to_the_jury_dashboard_after_otp_verification(): void
+    {
+        Mail::fake();
+
+        $jury = User::create([
+            'name' => 'Web Jury',
+            'email' => 'web-jury@example.com',
+            'password' => Hash::make('secret123'),
+            'role_id' => '3',
+            'statut' => 'Actif',
+        ]);
+
+        $this->post(route('login.submit'), [
+            'email' => $jury->email,
+            'password' => 'secret123',
+        ])->assertRedirect(route('otp.show'));
+
+        $otp = DB::table('user_otps')->where('email', $jury->email)->first();
+        $this->post(route('otp.verify'), ['code' => $otp->code])
+            ->assertRedirect(route('jury.dashboard'));
+
+        $this->assertAuthenticatedAs($jury);
+    }
+
     public function test_verify_otp_page_requires_a_pending_login(): void
     {
         $this->get(route('otp.show'))

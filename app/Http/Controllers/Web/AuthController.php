@@ -323,6 +323,10 @@ class AuthController extends Controller
             return redirect()->route('admin.dashboard');
         }
 
+        if ((string) Auth::user()?->role_id === '3') {
+            return redirect()->route('jury.dashboard');
+        }
+
         return (string) Auth::user()?->role_id === '2'
             ? redirect()->route('participant.dashboard')
             : redirect()->route('home');

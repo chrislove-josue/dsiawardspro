@@ -509,11 +509,28 @@ class UnifiedParticipantWebTest extends TestCase
         $this->actingAs($jury)
             ->get(route('jury.page', 'parametre'))
             ->assertOk()
-            ->assertSee('Paramètres du jury');
+            ->assertSee('Paramètres du jury')
+            ->assertSee('Espace Jury DSI Awards')
+            ->assertSee('Candidatures d’experts')
+            ->assertDontSee('Espace Admin DSI Awards');
+
+        $this->actingAs($jury)
+            ->get(route('jury.dashboard'))
+            ->assertOk()
+            ->assertSee('Tableau de bord')
+            ->assertSee('Espace Jury DSI Awards');
 
         $this->actingAs($this->participant('another@example.com'))
             ->get(route('jury.page', 'parametre'))
             ->assertForbidden();
+
+        $admin = $this->participant('jury-admin@example.com');
+        $admin->update(['role_id' => '1']);
+
+        $this->actingAs($admin)
+            ->get(route('jury.dashboard'))
+            ->assertOk()
+            ->assertSee('Espace Jury DSI Awards');
     }
 
     public function test_jury_can_review_expert_applications_and_save_a_score(): void

@@ -9,12 +9,12 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="admin-app {{ request()->routeIs('admin.submission.show', 'admin.submission.synthesis') ? 'admin-submission-app' : '' }}">
+<body class="admin-app {{ request()->routeIs('jury.*') ? 'admin-jury-app' : '' }} {{ request()->routeIs('admin.submission.show', 'admin.submission.synthesis') ? 'admin-submission-app' : '' }}">
     <header class="admin-topbar">
-        <button class="admin-menu-toggle" type="button" aria-label="Ouvrir le menu d’administration" aria-expanded="false" aria-controls="admin-sidebar" data-admin-menu-toggle>
+        <button class="admin-menu-toggle" type="button" aria-label="Ouvrir le menu {{ request()->routeIs('jury.*') ? 'du jury' : 'd’administration' }}" aria-expanded="false" aria-controls="admin-sidebar" data-admin-menu-toggle>
             <span></span><span></span><span></span>
         </button>
-        <a class="admin-topbar-brand" href="{{ route('admin.dashboard') }}" aria-label="Tableau de bord DSI Awards">
+        <a class="admin-topbar-brand" href="{{ request()->routeIs('jury.*') ? route('jury.dashboard') : route('admin.dashboard') }}" aria-label="{{ request()->routeIs('jury.*') ? 'Espace jury' : 'Tableau de bord' }} DSI Awards">
             <img src="{{ asset('dsi-awards-logo3.PNG') }}" alt="DSI Awards Bénin">
         </a>
         <div class="admin-topbar-actions">
@@ -33,6 +33,7 @@
     </header>
 
     @php
+        $isJuryArea = request()->routeIs('jury.*');
         $adminNavigation = [
             ['Tableau de bord', route('admin.dashboard'), request()->routeIs('admin.dashboard'), 'dashboard'],
             ['Parrainages', route('admin.page', 'parrainage'), request()->is('admin/parrainage'), 'sponsorship'],
@@ -47,15 +48,27 @@
             ['Inventaires', route('admin.page', 'inventaires'), request()->is('admin/inventaires'), 'inventory'],
             ['Récupération de fichiers', route('admin.page', 'recuperation-fichiers'), request()->is('admin/recuperation-fichiers'), 'recovery'],
             ['Évaluation', route('admin.page', 'soumissions-preselectionnees'), request()->is('admin/soumissions-preselectionnees'), 'evaluation'],
+            ['Espace jury', route('jury.dashboard'), false, 'jury'],
         ];
+        $juryNavigation = [
+            ['Tableau de bord', route('jury.dashboard'), request()->routeIs('jury.dashboard'), 'dashboard'],
+            ['Candidatures d’experts', route('jury.page', 'candidatures'), request()->is('jury/candidatures'), 'participants'],
+            ['Experts réservés', route('jury.page', 'experts-reserves'), request()->is('jury/experts-reserves'), 'reserved'],
+            ['Experts validés', route('jury.page', 'experts-valides'), request()->is('jury/experts-valides'), 'complete'],
+            ['Panels', route('jury.page', 'panels'), request()->is('jury/panels'), 'panels'],
+            ['Keynotes proposées', route('jury.page', 'keynotes'), request()->is('jury/keynotes'), 'keynotes'],
+            ['Keynotes validées', route('jury.page', 'keynotes-valides'), request()->is('jury/keynotes-valides'), 'complete'],
+            ['Paramètres', route('jury.page', 'parametre'), request()->is('jury/parametre'), 'settings'],
+        ];
+        $sidebarNavigation = $isJuryArea ? $juryNavigation : $adminNavigation;
     @endphp
 
     <div class="admin-layout">
         <div class="admin-sidebar-backdrop" data-admin-sidebar-backdrop></div>
-        <aside class="admin-sidebar" id="admin-sidebar" aria-label="Navigation administration">
-            <div class="admin-sidebar-title">Espace Admin DSI Awards</div>
+        <aside class="admin-sidebar" id="admin-sidebar" aria-label="{{ $isJuryArea ? 'Navigation espace jury' : 'Navigation administration' }}">
+            <div class="admin-sidebar-title">{{ $isJuryArea ? 'Espace Jury DSI Awards' : 'Espace Admin DSI Awards' }}</div>
             <nav>
-                @foreach ($adminNavigation as [$label, $url, $active, $icon])
+                @foreach ($sidebarNavigation as [$label, $url, $active, $icon])
                     <a href="{{ $url }}" @if ($active) aria-current="page" @endif>
                         <svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                             @switch($icon)
@@ -96,12 +109,27 @@
                                 @case('evaluation')
                                     <path d="M9 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m8 14 2.5 2.5L16 11"/>
                                     @break
+                                @case('reserved')
+                                    <path d="M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7l-8-4Z"/><path d="M9 12h6"/>
+                                    @break
+                                @case('panels')
+                                    <rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="8" y="14" width="8" height="7" rx="1.5"/>
+                                    @break
+                                @case('keynotes')
+                                    <path d="M12 3v12"/><circle cx="12" cy="18" r="3"/><path d="M5 7h2m10 0h2M7 3l1.5 1.5m7 0L17 3"/>
+                                    @break
+                                @case('jury')
+                                    <path d="M12 3v3m0 0-6 3m6-3 6 3M6 9v2m12-2v2M12 6v12m-5 0h10"/><circle cx="6" cy="13" r="2"/><circle cx="18" cy="13" r="2"/><path d="M9 21h6"/>
+                                    @break
                             @endswitch
                         </svg>
                         <span>{{ $label }}</span>
                     </a>
                 @endforeach
             </nav>
+            @if ($isJuryArea && (string) auth()->user()->role_id === '1')
+                <a class="admin-sidebar-public" href="{{ route('admin.dashboard') }}">Retour à l’administration</a>
+            @endif
             <a class="admin-sidebar-public" href="{{ route('home') }}">Retour au site public</a>
         </aside>
 
