@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', $title . ' · DSI Awards')
 
@@ -13,7 +13,7 @@
         $isEvaluationPage = $isExpertPage || in_array($resource, ['keynotes', 'valid-keynotes'], true);
     @endphp
 
-    <section class="dashboard-shell {{ $resource === 'dashboard' ? 'admin-dashboard-shell' : '' }}">
+    <section class="dashboard-shell admin-page-shell {{ $resource === 'dashboard' ? 'admin-dashboard-shell' : '' }}">
         <div class="page-heading">
             <div>
                 @if ($resource === 'dashboard')
@@ -35,22 +35,6 @@
         @endif
         @if (session('warning'))
             <div class="flash flash-error" role="alert">{{ session('warning') }}</div>
-        @endif
-
-        <nav class="admin-resource-nav" aria-label="Navigation administration">
-            <a href="{{ route('admin.dashboard') }}">Tableau de bord</a>
-            @foreach ($navigation as $slug => $item)
-                <a href="{{ $slug === 'page' ? route('admin.dashboard') : route('admin.page', $slug) }}">{{ $item[0] }}</a>
-            @endforeach
-            <a href="{{ route('admin.categories.index') }}">Catégories</a>
-            <a href="{{ route('jury.dashboard') }}">Espace jury</a>
-        </nav>
-        @if ($isJuryPage)
-            <nav class="admin-resource-nav" aria-label="Navigation jury">
-                @foreach ($juryNavigation as $slug => $item)
-                    <a href="{{ $slug === 'page' ? route('jury.dashboard') : route('jury.page', $slug) }}">{{ $item[0] }}</a>
-                @endforeach
-            </nav>
         @endif
 
         @if ($isStats)

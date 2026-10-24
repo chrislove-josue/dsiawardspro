@@ -1,9 +1,9 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', $title . ' · DSI Awards')
 
 @section('content')
-    <section class="dashboard-shell">
+    <section class="dashboard-shell admin-page-shell">
         <div class="page-heading">
             <div>
                 <span class="eyebrow">Administration</span>
