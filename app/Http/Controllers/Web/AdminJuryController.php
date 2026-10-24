@@ -683,7 +683,7 @@ class AdminJuryController extends Controller
                 'Date' => $item->created_at?->format('d/m/Y'),
             ]),
             'expert-applications' => $this->paginateRows(CandidatureExpert::with('panel:id,titre')
-                ->latest(), fn (CandidatureExpert $item) => [
+                ->latest('id'), fn (CandidatureExpert $item) => [
                     'id' => $item->id,
                     'Nom' => trim(($item->prenom ?? '').' '.($item->nom ?? '')),
                     'Email' => $item->email,

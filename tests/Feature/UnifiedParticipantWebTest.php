@@ -586,18 +586,18 @@ class UnifiedParticipantWebTest extends TestCase
             ->get(route('jury.page', 'candidatures'))
             ->assertOk()
             ->assertSee('Affichage de 1 à 10 sur 12 résultats')
-            ->assertSee('Expert Candidat 12')
-            ->assertSee('Expert Candidat 3')
-            ->assertDontSee('Expert Candidat 2')
-            ->assertSee(route('jury.page', 'candidatures').'?page=2', false);
+            ->assertSee('expert-pagination-12@example.com')
+            ->assertSee('expert-pagination-3@example.com')
+            ->assertDontSee('expert-pagination-2@example.com')
+            ->assertSee(route('jury.page', 'candidatures') . '?page=2', false);
 
         $this->actingAs($jury)
-            ->get(route('jury.page', 'candidatures').'?page=2')
+            ->get(route('jury.page', 'candidatures') . '?page=2')
             ->assertOk()
             ->assertSee('Affichage de 11 à 12 sur 12 résultats')
-            ->assertSee('Expert Candidat 2')
-            ->assertSee('Expert Candidat 1')
-            ->assertDontSee('Expert Candidat 12');
+            ->assertSee('expert-pagination-2@example.com')
+            ->assertSee('expert-pagination-1@example.com')
+            ->assertDontSee('expert-pagination-12@example.com');
     }
 
     public function test_recovery_link_page_is_available_without_authentication_and_not_cached(): void
