@@ -29,6 +29,7 @@ use App\Services\DsiAwards\ApplicationAnalyzer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -122,7 +123,7 @@ class AdminJuryController extends Controller
             $this->requiredSubmissionFields($query);
         }
 
-        $rows = $query->limit(200)->get()->map(fn (Soumission $item) => [
+        $rows = $query->paginate(15)->withQueryString()->through(fn (Soumission $item) => [
             'id' => $item->id,
             'Candidat' => $item->nomPrenom,
             'Email' => $item->email,
@@ -134,7 +135,7 @@ class AdminJuryController extends Controller
             'Présélections' => $item->prescreeningEvaluations->count(),
             'Dossier' => route('admin.submission.show', $item),
             'Synthèse' => route('admin.submission.synthesis', $item),
-        ])->all();
+        ]);
 
         return $this->renderPage('Synthèse — ' . $title, 'submission-synthesis', $rows);
     }
@@ -501,7 +502,7 @@ class AdminJuryController extends Controller
         return back()->with('status', 'Décision enregistrée et participant notifié.');
     }
 
-    private function renderPage(string $title, string $resource, array $data, array $viewData = []): View
+    private function renderPage(string $title, string $resource, array|LengthAwarePaginator $data, array $viewData = []): View
     {
         return view('admin.resources.index', array_merge([
             'title' => $title,
