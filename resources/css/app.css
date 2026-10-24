@@ -753,10 +753,11 @@ td { padding: 12px 10px; }
     padding: 9px 12px;
     transition: background-color .18s ease, color .18s ease;
 }
+.admin-nav-icon { color: currentColor; flex: 0 0 18px; height: 18px; opacity: .82; width: 18px; }
 .admin-sidebar nav a:hover,
 .admin-sidebar nav a[aria-current="page"] { background: #e7f4f1; color: #087c73; }
-.admin-nav-indicator { background: #8ba49e; border-radius: 4px; flex: 0 0 8px; height: 8px; }
-.admin-sidebar nav a[aria-current="page"] .admin-nav-indicator { background: #0ba694; box-shadow: 0 0 0 4px #0ba6941c; }
+.admin-sidebar nav a:hover .admin-nav-icon,
+.admin-sidebar nav a[aria-current="page"] .admin-nav-icon { opacity: 1; }
 .admin-sidebar-public { border-top: 1px solid var(--admin-border); color: #087c73; font-size: 12px; font-weight: 700; margin-top: auto; padding: 18px 12px 2px; }
 .admin-sidebar-backdrop { display: none; }
 .admin-main-column { min-width: 0; }
@@ -1136,7 +1137,7 @@ td { padding: 12px 10px; }
 .admin-submission-app .admin-sidebar nav a { color: #e8fffa; }
 .admin-submission-app .admin-sidebar nav a:hover,
 .admin-submission-app .admin-sidebar nav a[aria-current="page"] { background: #ed8b00; color: #fff; }
-.admin-submission-app .admin-sidebar nav a[aria-current="page"] .admin-nav-indicator { background: #fff; box-shadow: 0 0 0 4px #ffffff30; }
+.admin-submission-app .admin-sidebar nav a[aria-current="page"] .admin-nav-icon { color: #fff; }
 .admin-submission-app .admin-sidebar-public { border-top-color: #ffffff40; color: #fff; }
 
 .admin-submission-detail { display: grid; gap: 20px; max-width: 1240px; }

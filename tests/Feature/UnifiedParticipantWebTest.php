@@ -325,6 +325,8 @@ class UnifiedParticipantWebTest extends TestCase
             ->get(route('admin.page', 'membres'))
             ->assertOk()
             ->assertSee('Membres et jurés')
+            ->assertSee('class="admin-nav-icon"', false)
+            ->assertSee('aria-hidden="true" focusable="false"', false)
             ->assertSee('admin@example.com');
 
         $this->actingAs($admin)
