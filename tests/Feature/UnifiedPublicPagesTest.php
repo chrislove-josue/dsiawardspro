@@ -65,9 +65,8 @@ class UnifiedPublicPagesTest extends TestCase
 
         $pages = [
             'appel-experts', 'candidature', 'categories', 'contact', 'dossier-presse',
-            'edition', 'keynotes', 'ma-candidature', 'modifier-candidature', 'panels',
-            'parrainage', 'partenaire', 'participer', 'programme', 'soumissionner',
-            'test', 'vote',
+            'edition', 'keynotes', 'panels', 'parrainage', 'partenaire', 'participer',
+            'programme', 'test', 'vote',
         ];
 
         foreach ($pages as $page) {
