@@ -15,6 +15,13 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         ->defaults('synthesis', true)
         ->name('submission.synthesis');
     Route::get('/soumission/{soumission}', [AdminJuryController::class, 'submission'])->name('submission.show');
+    Route::post('/soumission/{soumission}/analyze', [AdminJuryController::class, 'analyzeSubmission'])
+        ->name('submission.analyze');
+    Route::put('/soumission/{soumission}/prescreening', [AdminJuryController::class, 'saveSubmissionPrescreening'])
+        ->name('submission.prescreening');
+    Route::get('/soumission/{soumission}/files/{fileIndex}', [AdminJuryController::class, 'submissionFile'])
+        ->whereNumber('fileIndex')
+        ->name('submission.files.show');
     Route::post('/soumission/{soumission}/recovery', [AdminJuryController::class, 'sendFileRecoveryRequest'])
         ->name('submission.recovery');
     Route::put('/soumission/{soumission}/statut', [AdminJuryController::class, 'updateSubmissionStatus'])

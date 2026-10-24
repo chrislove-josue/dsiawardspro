@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\SoumissionController as ApiSoumissionController;
+use App\Models\ApplicationAnalysis;
 use App\Mail\CandidatureRejetee;
 use App\Mail\CandidatureSelectionnee;
 use App\Mail\KeynoteRejetee;
@@ -21,9 +22,11 @@ use App\Models\ParametreVote;
 use App\Models\Programme;
 use App\Models\Soumission;
 use App\Models\SoumissionFileRecoveryRequest;
+use App\Models\SoumissionPrescreeningEvaluation;
 use App\Models\Statistique;
 use App\Models\User;
 use App\Models\vote;
+use App\Services\DsiAwards\ApplicationAnalyzer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -134,22 +137,109 @@ class AdminJuryController extends Controller
     {
         $this->authorizeAdmin();
         $soumission->load(['evaluations.jury', 'prescreeningEvaluations.jury']);
-        $fields = $soumission->only([
-            'id', 'nomPrenom', 'dateNaissance', 'sexe', 'etatCivil', 'nationalite', 'email',
-            'ville', 'pays', 'telephone', 'secteur', 'profession', 'categorie', 'titreProjet',
-            'lieuProjet', 'dateDebut', 'dateFin', 'impact', 'beneficiaires', 'resultats',
-            'indicateurs', 'presentation', 'partenaires', 'etapes', 'fichierProjet',
-            'lienSiteWeb', 'lienVideoDemo', 'statut', 'nomination_decision', 'created_at',
-        ]);
+        $storage = Storage::disk('public');
+        $photoPath = $this->safeStoragePath($soumission->photo);
+        $files = collect(explode(',', (string) $soumission->fichierProjet))
+            ->map(fn (string $path, int $index) => [
+                'index' => $index,
+                'path' => $this->safeStoragePath($path),
+            ])
+            ->filter(fn (array $file) => $file['path'] !== '' && $storage->exists($file['path']))
+            ->map(fn (array $file) => [
+                'index' => $file['index'],
+                'name' => basename($file['path']),
+                'openUrl' => route('admin.submission.files.show', [$soumission, $file['index']]),
+                'downloadUrl' => route('admin.submission.files.show', [$soumission, $file['index'], 'download' => 1]),
+            ])
+            ->values();
+        $analysis = Schema::hasTable('application_analyses') ? $soumission->latestAnalysis : null;
+        $prescreeningEvaluation = Schema::hasTable('soumission_prescreening_evaluations')
+            ? $soumission->prescreeningEvaluations->firstWhere('jury_id', auth()->id())
+            : null;
+        $projectLinks = collect([
+            'Site web du projet' => $soumission->lienSiteWeb,
+            'Vidéo de démonstration' => $soumission->lienVideoDemo,
+        ])->filter(fn ($url) => is_string($url)
+            && filter_var($url, FILTER_VALIDATE_URL)
+            && in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true));
 
         return view('admin.resources.detail', [
             'title' => $synthesis ? 'Synthèse de la candidature' : 'Dossier de candidature',
-            'fields' => $fields,
+            'submission' => $soumission,
+            'photoUrl' => $photoPath !== '' && $storage->exists($photoPath) ? $storage->url($photoPath) : null,
+            'files' => $files,
+            'analysis' => $analysis,
+            'prescreeningEvaluation' => $prescreeningEvaluation,
+            'projectLinks' => $projectLinks,
             'evaluations' => $synthesis
                 ? $soumission->evaluations->concat($soumission->prescreeningEvaluations)
                 : collect(),
             'backUrl' => route('admin.page', 'soumissions-completes'),
         ]);
+    }
+
+    public function analyzeSubmission(Soumission $soumission): RedirectResponse
+    {
+        $this->authorizeAdmin();
+
+        if (!Schema::hasTable('application_analyses')) {
+            return back()->with('warning', 'L’analyse automatique est indisponible : sa table de résultats n’existe pas.');
+        }
+
+        app(ApplicationAnalyzer::class)->analyze($soumission);
+
+        return back()->with('status', 'Analyse automatique du dossier terminée.');
+    }
+
+    public function saveSubmissionPrescreening(Request $request, Soumission $soumission): RedirectResponse
+    {
+        $this->authorizeAdmin();
+
+        abort_unless(Schema::hasTable('soumission_prescreening_evaluations'), 503, 'Le stockage des évaluations de présélection est indisponible.');
+
+        $reviewValues = ['Conforme', 'Partiellement conforme', 'Non démontré', 'Non applicable'];
+        $criteria = ['innovation', 'impact_potentiel', 'originalite', 'faisabilite', 'reproductibilite', 'preuves_materielles'];
+        $rules = [
+            'criteria_reviews' => ['nullable', 'array'],
+            'decision' => ['nullable', 'in:A_retenir,A_discuter,Ne_pas_retenir'],
+            'commentaire' => ['nullable', 'string', 'max:5000'],
+        ];
+
+        foreach ($criteria as $criterion) {
+            $rules["criteria_reviews.$criterion.assessment"] = ['nullable', 'in:' . implode(',', $reviewValues)];
+            $rules["criteria_reviews.$criterion.comment"] = ['nullable', 'string', 'max:2000'];
+        }
+
+        $validated = $request->validate($rules);
+        SoumissionPrescreeningEvaluation::updateOrCreate(
+            [
+                'soumission_id' => $soumission->id,
+                'jury_id' => auth()->id(),
+            ],
+            [
+                'criteria_reviews' => $validated['criteria_reviews'] ?? null,
+                'decision' => $validated['decision'] ?? null,
+                'commentaire' => $validated['commentaire'] ?? null,
+            ]
+        );
+
+        return back()->with('status', 'Votre étude individuelle de présélection a été enregistrée.');
+    }
+
+    public function submissionFile(Soumission $soumission, int $fileIndex, Request $request)
+    {
+        $this->authorizeAdmin();
+
+        $paths = explode(',', (string) $soumission->fichierProjet);
+        abort_unless(array_key_exists($fileIndex, $paths), 404);
+
+        $path = $this->safeStoragePath($paths[$fileIndex]);
+        $storage = Storage::disk('public');
+        abort_unless($path !== '' && $storage->exists($path), 404);
+
+        return $request->boolean('download')
+            ? $storage->download($path, basename($path))
+            : $storage->response($path, basename($path));
     }
 
     public function juryDashboard(): View
