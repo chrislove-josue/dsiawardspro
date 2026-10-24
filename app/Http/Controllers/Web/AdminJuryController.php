@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\SoumissionController as ApiSoumissionController;
-use App\Models\ApplicationAnalysis;
 use App\Mail\CandidatureRejetee;
 use App\Mail\CandidatureSelectionnee;
 use App\Mail\KeynoteRejetee;
