@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Mail\SoumissionConfirmee;
 use App\Mail\CandidatureSelectionnee;
 use App\Mail\Validation as ParticipantValidation;
+use App\Mail\SoumissionFileRecovery;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
@@ -165,6 +166,17 @@ class UnifiedParticipantWebTest extends TestCase
             $table->dateTime('date_debut')->nullable();
             $table->dateTime('date_fin')->nullable();
             $table->string('statut')->nullable();
+            $table->timestamps();
+        });
+        Schema::create('soumission_file_recovery_requests', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('soumission_id');
+            $table->string('token_hash');
+            $table->json('requested_files');
+            $table->string('status');
+            $table->dateTime('expires_at');
+            $table->dateTime('sent_at')->nullable();
+            $table->dateTime('completed_at')->nullable();
             $table->timestamps();
         });
     }
@@ -358,6 +370,28 @@ class UnifiedParticipantWebTest extends TestCase
 
         $this->assertDatabaseHas('assistants', ['id' => $assistant->id, 'statut' => 'Validé']);
         Mail::assertSent(ParticipantValidation::class, fn (ParticipantValidation $mail) => $mail->hasTo($participant->email));
+    }
+
+    public function test_admin_can_send_secure_missing_file_recovery_link(): void
+    {
+        Mail::fake();
+        Storage::fake('public');
+        $admin = $this->participant('admin-recovery@example.com');
+        $admin->update(['role_id' => '1']);
+        $submission = \App\Models\Soumission::create($this->submissionRecord($admin));
+
+        $this->actingAs($admin)
+            ->post(route('admin.submission.recovery', $submission), [
+                'files' => [['type' => 'photo', 'path' => 'photos/owner.png']],
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('soumission_file_recovery_requests', [
+            'soumission_id' => $submission->id,
+            'status' => 'pending',
+        ]);
+        Mail::assertSent(SoumissionFileRecovery::class, fn (SoumissionFileRecovery $mail) => $mail->hasTo($submission->email));
     }
 
     public function test_jury_page_requires_jury_role(): void

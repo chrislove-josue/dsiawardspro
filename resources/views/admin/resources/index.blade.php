@@ -169,7 +169,7 @@
                         <thead>
                             <tr>
                                 @foreach ($columns as $column)
-                                    @if (!in_array($column, ['Dossier', 'Synthèse'], true))
+                                    @if (!in_array($column, ['Dossier', 'Synthèse', 'recovery_type', 'recovery_path'], true))
                                         <th>{{ $column }}</th>
                                     @endif
                                 @endforeach
