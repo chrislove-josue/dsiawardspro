@@ -90,7 +90,9 @@
                 <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 4l4-.2.8 3.8L22 11l-2.2 3.4-.8 3.8-4-.2L12 20l-3-2-4 .2-.8-3.8L2 11l2.2-3.4L5 3.8 9 4l3-2Zm-1.2 12.8 6-6-1.4-1.4-4.6 4.6-2.2-2.2-1.4 1.4 3.6 3.6Z"/></svg>Data &amp; IA</span>
                 <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 4l4-.2.8 3.8L22 11l-2.2 3.4-.8 3.8-4-.2L12 20l-3-2-4 .2-.8-3.8L2 11l2.2-3.4L5 3.8 9 4l3-2Zm-1.2 12.8 6-6-1.4-1.4-4.6 4.6-2.2-2.2-1.4 1.4 3.6 3.6Z"/></svg>+ 6 catégories</span>
             </div>
+            <div>
             <p class="footer-date">30 juillet 2026 ·<br>Cotonou</p>
+            </div>
         </div>
     </section>
 
